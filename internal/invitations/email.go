@@ -25,7 +25,7 @@ func composeInvitationEmail(inviterName, serverName, email, claimURL, note strin
 	}
 	product := strings.TrimSpace(serverName)
 	if product == "" {
-		product = "Silo"
+		product = "Omnimedia"
 	}
 	expiry := mail.ExpiryPhrase(expiresAt, now)
 

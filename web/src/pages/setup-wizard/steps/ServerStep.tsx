@@ -55,7 +55,7 @@ export function ServerStep() {
         <SettingField
           label="Server name"
           description="Shown on the sign-in page and in the apps."
-          hint="Silo"
+          hint="Omnimedia"
           value={serverName}
           onChange={(v) => form.setValue("branding.server_name", v)}
         />

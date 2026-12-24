@@ -8,7 +8,7 @@ import { BrandingContext, type BrandingContextValue } from "@/contexts/BrandingP
 import { SiloBrand, type SiloBrandVariant } from "./SiloBrand";
 
 const BRANDING_DEFAULTS: BrandingContextValue = {
-  serverName: "Silo",
+  serverName: "Omnimedia",
   loginSubtitle: "Sign in with an existing account.",
   accentColor: null,
   wordmarkUrl: null,

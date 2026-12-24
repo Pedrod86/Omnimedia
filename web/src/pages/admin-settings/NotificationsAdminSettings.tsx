@@ -1115,7 +1115,7 @@ export default function NotificationsAdminSettings() {
               />
               <SettingField
                 label="From name"
-                hint="Silo"
+                hint="Omnimedia"
                 value={form.getValue("email.from_name")}
                 onChange={(v) => form.setValue("email.from_name", v)}
                 restartRequired={needsRestart("email.from_name")}

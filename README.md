@@ -1,11 +1,17 @@
 <p align="center">
-  <img src="assets/icon.png" alt="Silo logo" width="112" height="112">
+  <img src="assets/icon.png" alt="Omnimedia logo" width="112" height="112">
 </p>
 
-<h1 align="center">Silo</h1>
+<h1 align="center">Omnimedia</h1>
 
 <p align="center">
   A self-hosted media server for films, series, audiobooks, ebooks, podcasts, and manga.
+</p>
+
+<p align="center">
+  <strong>Omnimedia is a fork of <a href="https://github.com/Silo-Server/silo-server">Silo</a></strong>, maintained by Pedrod86.
+  It is not the official Silo project and is not affiliated with or endorsed by Silo Media L.L.C.
+  The code is licensed under the AGPL-3.0-or-later; see <a href="TRADEMARK.md">TRADEMARK.md</a>.
 </p>
 
 <p align="center">

@@ -175,7 +175,7 @@ func TestBuildDiscordWebhookPayload(t *testing.T) {
 	if err := json.Unmarshal(payload, &body); err != nil {
 		t.Fatalf("payload is not valid JSON: %v", err)
 	}
-	if body.Username != "Silo" || len(body.Embeds) != 1 {
+	if body.Username != "Omnimedia" || len(body.Embeds) != 1 {
 		t.Fatalf("unexpected body shape: %+v", body)
 	}
 	embed := body.Embeds[0]
@@ -185,7 +185,7 @@ func TestBuildDiscordWebhookPayload(t *testing.T) {
 	if embed.Color != discordColorFavorite {
 		t.Fatalf("favorite reason must pick the favorite color, got %d", embed.Color)
 	}
-	if embed.Author == nil || embed.Author.Name != "New episode on Silo" {
+	if embed.Author == nil || embed.Author.Name != "New episode on Omnimedia" {
 		t.Fatalf("unexpected author %+v", embed.Author)
 	}
 	if embed.URL != "https://www.themoviedb.org/tv/95396" {
@@ -207,7 +207,7 @@ func TestBuildDiscordWebhookPayload(t *testing.T) {
 		embed.Fields[2].Value != "Drama, Sci-Fi & Fantasy" {
 		t.Fatalf("unexpected fields: %+v", embed.Fields)
 	}
-	if embed.Footer == nil || embed.Footer.Text != "Silo • TV-MA" {
+	if embed.Footer == nil || embed.Footer.Text != "Omnimedia • TV-MA" {
 		t.Fatalf("unexpected footer %+v", embed.Footer)
 	}
 	// The privacy contract: only public provider origins may appear — never
@@ -365,7 +365,7 @@ func TestBuildDiscordWebhookPayloadRequestFulfilled(t *testing.T) {
 	if embed.Title != "Dune (2021)" {
 		t.Fatalf("unexpected title %q", embed.Title)
 	}
-	if embed.Author == nil || embed.Author.Name != "Your request is now available on Silo" {
+	if embed.Author == nil || embed.Author.Name != "Your request is now available on Omnimedia" {
 		t.Fatalf("unexpected author %+v", embed.Author)
 	}
 	if embed.URL != "https://www.themoviedb.org/movie/438631" {
@@ -445,7 +445,7 @@ func TestBuildDiscordWebhookPayloadRequestLifecycle(t *testing.T) {
 	if embed.Title != "Dune (2021)" {
 		t.Fatalf("unexpected title %q", embed.Title)
 	}
-	if embed.Author == nil || embed.Author.Name != "Your request was declined on Silo" {
+	if embed.Author == nil || embed.Author.Name != "Your request was declined on Omnimedia" {
 		t.Fatalf("unexpected author %+v", embed.Author)
 	}
 	if embed.URL != "https://www.themoviedb.org/movie/438631" {
@@ -470,7 +470,7 @@ func TestBuildDiscordWebhookPayloadRequestLifecycle(t *testing.T) {
 		t.Fatalf("payload is not valid JSON: %v", err)
 	}
 	embed = body.Embeds[0]
-	if embed.Author == nil || embed.Author.Name != "Your request was approved on Silo" {
+	if embed.Author == nil || embed.Author.Name != "Your request was approved on Omnimedia" {
 		t.Fatalf("unexpected author %+v", embed.Author)
 	}
 	if embed.Color != serverChannelColorApproved {

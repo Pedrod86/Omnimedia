@@ -18,7 +18,7 @@ import (
 
 const (
 	plexClientIdentifier = "silo-history-import"
-	plexProduct          = "Silo"
+	plexProduct          = "Omnimedia"
 	plexVersion          = "1.0.0"
 	plexTVBaseURL        = "https://plex.tv"
 	// plexDiscoverBaseURL hosts account-level metadata (the user's

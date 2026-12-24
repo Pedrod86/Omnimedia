@@ -8,7 +8,7 @@ import (
 )
 
 // siloSenderName labels Discord posts and embed footers.
-const siloSenderName = "Silo"
+const siloSenderName = "Omnimedia"
 
 // Server-channel embed accent colors (decimal RGB).
 const (
@@ -185,11 +185,11 @@ func BuildServerChannelDiscordContent(groups []ContentGroup, test bool) ([]byte,
 	now := time.Now().UTC().Format(time.RFC3339)
 	embeds := make([]discordEmbed, 0, len(groups))
 	for _, group := range groups {
-		author := "New episodes available on Silo"
+		author := "New episodes available on Omnimedia"
 		if flat, ok := flatKindByString(group.Kind); ok {
-			author = "New " + flat.ItemType + " available on Silo"
+			author = "New " + flat.ItemType + " available on Omnimedia"
 		} else if len(group.Episodes) == 1 {
-			author = "New episode available on Silo"
+			author = "New episode available on Omnimedia"
 		}
 		ids := group.Meta.providerIDs()
 		fields := make([]discordEmbedField, 0, 3)
@@ -224,7 +224,7 @@ func BuildServerChannelDiscordContent(groups []ContentGroup, test bool) ([]byte,
 	}
 	body := discordWebhookBody{Embeds: embeds, Username: siloSenderName}
 	if overflow > 0 {
-		body.Content = fmt.Sprintf("…and %d more new items on Silo", overflow)
+		body.Content = fmt.Sprintf("…and %d more new items on Omnimedia", overflow)
 	}
 	return json.Marshal(body)
 }
@@ -310,13 +310,13 @@ func BuildServerChannelGenericContent(groups []ContentGroup, channelID string, t
 func requestEventDescription(event string) string {
 	switch event {
 	case ServerChannelEventRequestSubmitted:
-		return "New media request on Silo"
+		return "New media request on Omnimedia"
 	case ServerChannelEventRequestApproved:
 		return "Media request approved"
 	case ServerChannelEventRequestDeclined:
 		return "Media request declined"
 	case ServerChannelEventRequestFulfilled:
-		return "Requested media is now available on Silo"
+		return "Requested media is now available on Omnimedia"
 	default:
 		return genericNotificationTitle
 	}

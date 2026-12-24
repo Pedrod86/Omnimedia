@@ -274,7 +274,7 @@ func TestBuildServerChannelDiscordContent(t *testing.T) {
 	if len(decoded.Embeds) != 2 {
 		t.Fatalf("got %d embeds, want 2", len(decoded.Embeds))
 	}
-	if decoded.Username != "Silo" {
+	if decoded.Username != "Omnimedia" {
 		t.Fatalf("unexpected username %q", decoded.Username)
 	}
 	if decoded.Content != "" {
@@ -282,7 +282,7 @@ func TestBuildServerChannelDiscordContent(t *testing.T) {
 	}
 
 	episodes := decoded.Embeds[0]
-	if episodes.Author == nil || episodes.Author.Name != "New episodes available on Silo" {
+	if episodes.Author == nil || episodes.Author.Name != "New episodes available on Omnimedia" {
 		t.Fatalf("unexpected author %+v", episodes.Author)
 	}
 	if episodes.URL != "https://www.themoviedb.org/tv/95396" {
@@ -301,7 +301,7 @@ func TestBuildServerChannelDiscordContent(t *testing.T) {
 		episodes.Fields[1].Value != "Drama, Sci-Fi & Fantasy, Mystery" {
 		t.Fatalf("unexpected fields %+v", episodes.Fields)
 	}
-	if episodes.Footer == nil || episodes.Footer.Text != "Silo • TV-MA" {
+	if episodes.Footer == nil || episodes.Footer.Text != "Omnimedia • TV-MA" {
 		t.Fatalf("unexpected footer %+v", episodes.Footer)
 	}
 
@@ -343,7 +343,7 @@ func TestBuildServerChannelDiscordContentAudiobook(t *testing.T) {
 	}
 
 	audiobook := decoded.Embeds[0]
-	if audiobook.Author == nil || audiobook.Author.Name != "New audiobook available on Silo" {
+	if audiobook.Author == nil || audiobook.Author.Name != "New audiobook available on Omnimedia" {
 		t.Fatalf("unexpected author line %+v", audiobook.Author)
 	}
 	if audiobook.Title != "Project Hail Mary (2021)" {
@@ -356,7 +356,7 @@ func TestBuildServerChannelDiscordContentAudiobook(t *testing.T) {
 	}
 
 	ebook := decoded.Embeds[1]
-	if ebook.Author == nil || ebook.Author.Name != "New ebook available on Silo" {
+	if ebook.Author == nil || ebook.Author.Name != "New ebook available on Omnimedia" {
 		t.Fatalf("unexpected ebook author line %+v", ebook.Author)
 	}
 	if len(ebook.Fields) != 1 || ebook.Fields[0].Name != "Author" {
@@ -488,7 +488,7 @@ func TestBuildServerChannelRequestPayloads(t *testing.T) {
 	if embed.Title != "Dune (2026)" {
 		t.Fatalf("unexpected title %q", embed.Title)
 	}
-	if embed.Author == nil || embed.Author.Name != "New media request on Silo" {
+	if embed.Author == nil || embed.Author.Name != "New media request on Omnimedia" {
 		t.Fatalf("unexpected author %+v", embed.Author)
 	}
 	if embed.URL != "https://www.themoviedb.org/movie/42" {

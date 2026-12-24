@@ -137,7 +137,7 @@ vi.mock("@/hooks/useViewTransition", () => ({
 
 vi.mock("@/hooks/useServerBranding", () => ({
   useServerBranding: () => ({
-    serverName: "Silo",
+    serverName: "Omnimedia",
   }),
 }));
 
@@ -196,7 +196,7 @@ describe("AppSidebar", () => {
     const markup = renderSidebar("/");
 
     expect(markup).toContain('src="/silo-wordmark-sidebar.png"');
-    expect(markup).toContain('alt="Silo"');
+    expect(markup).toContain('alt="Omnimedia"');
     expect(markup).not.toContain("▶");
   });
 

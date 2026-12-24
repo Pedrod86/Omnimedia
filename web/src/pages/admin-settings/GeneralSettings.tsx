@@ -58,7 +58,7 @@ export default function GeneralSettings() {
             label="Server name"
             settingKey="branding.server_name"
             dirty={form.isDirty("branding.server_name")}
-            hint="Silo"
+            hint="Omnimedia"
             value={form.getValue("branding.server_name")}
             onChange={(v) => form.setValue("branding.server_name", v)}
             restartRequired={restartKeys.has("branding.server_name")}

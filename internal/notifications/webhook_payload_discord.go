@@ -126,13 +126,13 @@ func BuildDiscordDMPayload(rows []DeliveryRow) ([]byte, error) {
 func discordEmbedAuthorLine(deliveryType string) string {
 	switch deliveryType {
 	case DeliveryTypeEpisodeAvailable:
-		return "New episode on Silo"
+		return "New episode on Omnimedia"
 	case DeliveryTypeRequestFulfilled:
-		return "Your request is now available on Silo"
+		return "Your request is now available on Omnimedia"
 	case DeliveryTypeRequestApproved:
-		return "Your request was approved on Silo"
+		return "Your request was approved on Omnimedia"
 	case DeliveryTypeRequestDeclined:
-		return "Your request was declined on Silo"
+		return "Your request was declined on Omnimedia"
 	default:
 		return genericNotificationTitle
 	}
