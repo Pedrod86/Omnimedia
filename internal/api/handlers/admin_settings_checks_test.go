@@ -388,7 +388,7 @@ func TestAdminUpdateSettingsCommitsOneValidatedBatch(t *testing.T) {
 }
 
 func TestAdminUpdateSettingsRejectsWholeBatchBeforeWrite(t *testing.T) {
-	settings := &fakeServerSettingsStore{values: map[string]string{"branding.server_name": "Silo"}}
+	settings := &fakeServerSettingsStore{values: map[string]string{"branding.server_name": "Omnimedia"}}
 	handler := &AdminHandler{SettingsRepo: settings}
 	req := httptest.NewRequest(
 		http.MethodPut,
@@ -405,7 +405,7 @@ func TestAdminUpdateSettingsRejectsWholeBatchBeforeWrite(t *testing.T) {
 	if settings.setManyCalls != 0 {
 		t.Fatalf("SetMany calls = %d, want 0", settings.setManyCalls)
 	}
-	if settings.values["branding.server_name"] != "Silo" {
+	if settings.values["branding.server_name"] != "Omnimedia" {
 		t.Fatalf("valid sibling value was partially persisted: %#v", settings.values)
 	}
 }
@@ -762,7 +762,7 @@ func TestAdminUpdateSettingsSkipsFunctionalNoOp(t *testing.T) {
 }
 
 func TestAdminUpdateSettingsPersistsClearWhenOverrideEqualsDefault(t *testing.T) {
-	settings := &fakeServerSettingsStore{values: map[string]string{"branding.server_name": "Silo"}}
+	settings := &fakeServerSettingsStore{values: map[string]string{"branding.server_name": "Omnimedia"}}
 	handler := &AdminHandler{SettingsRepo: settings, RestartStatus: NewServerRestartStatusTracker()}
 	req := httptest.NewRequest(
 		http.MethodPut,
@@ -786,7 +786,7 @@ func TestAdminUpdateSettingsPersistsClearWhenOverrideEqualsDefault(t *testing.T)
 	if err := json.NewDecoder(rec.Body).Decode(&response); err != nil {
 		t.Fatalf("decode response: %v", err)
 	}
-	if response.Values["branding.server_name"] != "Silo" || response.RestartRequired {
+	if response.Values["branding.server_name"] != "Omnimedia" || response.RestartRequired {
 		t.Fatalf("response = %#v, want unchanged effective default without restart", response)
 	}
 }
@@ -816,13 +816,13 @@ func TestAdminUpdateSettingsReturnsEffectiveDefaultAfterClear(t *testing.T) {
 	if err := json.NewDecoder(rec.Body).Decode(&response); err != nil {
 		t.Fatal(err)
 	}
-	if response.Values["branding.server_name"] != "Silo" {
+	if response.Values["branding.server_name"] != "Omnimedia" {
 		t.Fatalf("response values = %#v, want effective default", response.Values)
 	}
 	if settings.values["branding.server_name"] != "" {
 		t.Fatalf("stored value = %q, want cleared override", settings.values["branding.server_name"])
 	}
-	if callbackValue != "Silo" {
+	if callbackValue != "Omnimedia" {
 		t.Fatalf("callback value = %q, want effective default Silo", callbackValue)
 	}
 }
@@ -853,16 +853,16 @@ func TestAdminUpdateSettingReturnsEffectiveDefaultAfterClear(t *testing.T) {
 	if err := json.NewDecoder(rec.Body).Decode(&response); err != nil {
 		t.Fatal(err)
 	}
-	if response.Value != "Silo" {
+	if response.Value != "Omnimedia" {
 		t.Fatalf("response value = %q, want effective default", response.Value)
 	}
-	if callbackValue != "Silo" {
+	if callbackValue != "Omnimedia" {
 		t.Fatalf("callback value = %q, want effective default Silo", callbackValue)
 	}
 }
 
 func TestAdminUpdateSettingPersistsClearWhenOverrideEqualsDefault(t *testing.T) {
-	settings := &fakeServerSettingsStore{values: map[string]string{"branding.server_name": "Silo"}}
+	settings := &fakeServerSettingsStore{values: map[string]string{"branding.server_name": "Omnimedia"}}
 	handler := &AdminHandler{SettingsRepo: settings}
 	req := httptest.NewRequest(
 		http.MethodPut,
@@ -887,7 +887,7 @@ func TestAdminUpdateSettingPersistsClearWhenOverrideEqualsDefault(t *testing.T) 
 	if err := json.NewDecoder(rec.Body).Decode(&response); err != nil {
 		t.Fatalf("decode response: %v", err)
 	}
-	if response.Value != "Silo" || response.RestartRequired {
+	if response.Value != "Omnimedia" || response.RestartRequired {
 		t.Fatalf("response = %#v, want unchanged effective default without restart", response)
 	}
 }
