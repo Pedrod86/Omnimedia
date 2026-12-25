@@ -380,6 +380,7 @@ type Dependencies struct {
 	ArtworkRepair                      ArtworkRepairService
 	ThemeOverrides                     ThemeOverrideService
 	AdminInviteCodes                   AdminInviteCodeService
+	LiveTV                             LiveTVService
 	Invitations                        InvitationService
 	PasswordResets                     PasswordResetService
 	AdminSubtitleProviderConfiguration AdminSubtitleProviderConfigurationService

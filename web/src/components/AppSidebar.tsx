@@ -20,6 +20,7 @@ import { useUserLibraries } from "@/hooks/queries/libraries";
 import { useUnreadNotificationCount } from "@/hooks/queries/notifications";
 import { useNotificationCapability } from "@/hooks/queries/notificationWebhooks";
 import { usePluginSettingsList } from "@/hooks/queries/pluginSettings";
+import { useLiveTVCapabilities } from "@/hooks/queries/liveTV";
 import { useRequestFeatureStatus } from "@/hooks/queries/useRequests";
 import { useSidebarPins, useToggleSidebarPin } from "@/hooks/queries/sidebarPins";
 import { useViewTransitionNavigate } from "@/hooks/useViewTransition";
@@ -199,6 +200,8 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
   const { data: pluginSettings } = usePluginSettingsList();
   const requestStatus = useRequestFeatureStatus();
   const showRequestsNav = requestStatus.data?.requests_enabled === true;
+  const liveTV = useLiveTVCapabilities();
+  const showLiveTVNav = liveTV.data?.has_channels === true && !liveTV.data.restricted;
   // Optimistic while loading (the setting defaults to on, so hiding until the
   // capability resolves would flash); hidden when the admin kill switch is off
   // or the server has no notifications API (worker modes → query errors).
@@ -761,6 +764,25 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
                   </ViewTransitionLink>
                 </li>
               ) : null}
+              {showLiveTVNav && (
+                <li>
+                  <ViewTransitionLink
+                    to="/live-tv"
+                    onClick={onNavigate}
+                    className={navLinkClass("/live-tv")}
+                    aria-current={isActive("/live-tv") ? "page" : undefined}
+                  >
+                    {isActive("/live-tv") && (
+                      <span
+                        className="absolute top-1/2 left-0 h-[18px] w-[3px] -translate-y-1/2 rounded-r-sm"
+                        style={{ background: "var(--primary)" }}
+                      />
+                    )}
+                    <Tv className="h-[18px] w-[18px] shrink-0" />
+                    <SidebarLabel show={showLabels}>Live TV</SidebarLabel>
+                  </ViewTransitionLink>
+                </li>
+              )}
               {showRequestsNav && (
                 <li>
                   <ViewTransitionLink

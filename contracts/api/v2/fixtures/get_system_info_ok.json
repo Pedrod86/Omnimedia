@@ -1,7 +1,7 @@
 {
   "server_version": "unavailable",
   "api_major": 2,
-  "contract_digest": "380a946eb3ab42f87abfcc17067f926f8f80bf5209a8f9a6abf078c7f673aa60",
+  "contract_digest": "d49b805f1854df9d8154428ed8dfb9fb51b8e8d2e116c8a5ab554a0ada8baf8f",
   "links": {
     "openapi": "/api/v2/openapi.json",
     "capabilities": "/api/v2/capabilities",

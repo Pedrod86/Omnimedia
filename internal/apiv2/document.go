@@ -704,6 +704,7 @@ func registerAll(reg *Registry) {
 	registerArtwork(reg)
 	registerBranding(reg)
 	registerAdminInviteCodes(reg)
+	registerLiveTV(reg)
 	registerInvitations(reg)
 	registerPasswordResets(reg)
 	registerWebhookSync(reg)

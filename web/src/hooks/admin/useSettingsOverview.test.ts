@@ -25,7 +25,7 @@ describe("buildSettingsOverview health tiles", () => {
     const model = buildSettingsOverview({});
 
     expect(model.tiles).toHaveLength(5);
-    expect(model.cards).toHaveLength(13);
+    expect(model.cards).toHaveLength(14);
     expect(tile({}, "storage").stateText).toBe("Not set up");
     expect(card({}, "general")).toEqual({ id: "general" });
   });
@@ -290,6 +290,7 @@ describe("buildSettingsOverview groups", () => {
       "security",
       "library",
       "playback",
+      "live-tv",
       "downloads",
       "providers",
       "watch-sync",

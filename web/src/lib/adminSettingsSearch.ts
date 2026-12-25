@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Settings2,
   Sparkles,
+  Tv,
   Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -317,6 +318,34 @@ export const ADMIN_SETTINGS_GROUPS: AdminSettingsSearchGroup[] = [
           "Show in Continue Watching after (%)",
         ),
         icon: PlayCircle,
+      },
+      {
+        id: "live-tv",
+        label: "Live TV",
+        description: "M3U playlists, Xtream Codes logins, TV guides, and channel groups.",
+        groups: ["Providers"],
+        keywords: [
+          "iptv",
+          "m3u",
+          "xtream",
+          "xmltv",
+          "epg",
+          "tv guide",
+          "channels",
+          "dispatcharr",
+          "live tv",
+        ],
+        settings: settingIndex(
+          "Providers",
+          "Playlist address",
+          "Server address",
+          "TV guide address",
+          "Channels at once",
+          "Refresh every (hours)",
+          "User agent",
+          "Channel groups",
+        ),
+        icon: Tv,
       },
       {
         id: "downloads",

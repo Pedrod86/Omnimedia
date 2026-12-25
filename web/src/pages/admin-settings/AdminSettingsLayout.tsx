@@ -22,6 +22,7 @@ import AppearanceSettings from "./AppearanceSettings";
 import SecurityAccessSettings from "./SecurityAccessSettings";
 import LibraryMetadataSettings from "./LibraryMetadataSettings";
 import PlaybackSettings from "./PlaybackSettings";
+import LiveTVSettings from "./LiveTVSettings";
 import DownloadsSettings from "./DownloadsSettings";
 import ProvidersSettings from "./ProvidersSettings";
 import WatchSyncSettings from "./WatchSyncSettings";
@@ -43,6 +44,7 @@ const SETTINGS_COMPONENTS: Record<string, ComponentType> = {
   security: SecurityAccessSettings,
   library: LibraryMetadataSettings,
   playback: PlaybackSettings,
+  "live-tv": LiveTVSettings,
   downloads: DownloadsSettings,
   providers: ProvidersSettings,
   "watch-sync": WatchSyncSettings,

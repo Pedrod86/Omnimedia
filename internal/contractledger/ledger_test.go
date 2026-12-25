@@ -1207,6 +1207,14 @@ func TestRetrySafetyMismatchesFire(t *testing.T) {
 // mutation that is not listed here, the same rule guardedWithoutLegacyRow
 // applies to concurrency.
 var mutationWithoutLegacyRow = map[string]string{
+	"createAdminLiveTVProvider":            "V2-only live TV: v1 had none. Each call adds a provider with a new id, so a replay adds a second one; it is non-retryable.",
+	"testAdminLiveTVProvider":              "V2-only live TV: v1 had none. It contacts the provider and stores nothing, so it can be repeated.",
+	"updateAdminLiveTVProvider":            "V2-only live TV: v1 had none. It assigns the given members, so a replay reaches the same state.",
+	"deleteAdminLiveTVProvider":            "V2-only live TV: v1 had none. A replay finds no provider and changes nothing.",
+	"refreshAdminLiveTVProvider":           "V2-only live TV: v1 had none. The database claim lets one import run per provider, and a replay joins it.",
+	"addLiveTVFavorite":                    "V2-only live TV: v1 had none. The favorite row's primary key makes a replay a no-op.",
+	"removeLiveTVFavorite":                 "V2-only live TV: v1 had none. A replay finds no favorite and changes nothing.",
+	"createLiveTVStream":                   "V2-only live TV: v1 had none. It mints an expiring ticket and changes no stored state.",
 	"redetectAdminItemMarkers":             "V2-only choice of marker kinds to re-detect: v1 re-detected episode intros only, which redetectAdminEpisodeIntro keeps porting. Work is coalesced per item within the process, so a replay while it runs reports already_running; a later replay analyzes again, so it is non-retryable like the intro action.",
 	"transferAdminUserOwnership":           "V2-only server ownership transfer (issue #1382): v1 had no Owner. Replaying a completed transfer is refused because the caller is no longer the Owner, so it cannot move ownership twice.",
 	"importAdminTMDBList":                  "V2-only administrator import of a public TMDB list: v1 had no TMDB list source. Like the other imports it creates a new collection per call and is non-retryable.",

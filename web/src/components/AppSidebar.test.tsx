@@ -117,6 +117,12 @@ function pluginInstallation(
   };
 }
 
+let mockLiveTV: { has_channels: boolean; restricted: boolean } | undefined;
+
+vi.mock("@/hooks/queries/liveTV", () => ({
+  useLiveTVCapabilities: () => ({ data: mockLiveTV }),
+}));
+
 vi.mock("@/hooks/queries/useRequests", () => ({
   useRequestFeatureStatus: () => ({
     data: { requests_enabled: false },
@@ -184,6 +190,16 @@ describe("AppSidebar", () => {
 
     expect(markup).toContain("text-sidebar-accent-foreground bg-sidebar-accent");
     expect(markup).not.toContain("text-sidebar-primary-foreground bg-sidebar-accent");
+  });
+
+  it("links to live TV only when this profile has channels to watch", () => {
+    mockLiveTV = { has_channels: true, restricted: false };
+    expect(renderSidebar("/")).toContain('href="/live-tv"');
+    mockLiveTV = { has_channels: true, restricted: true };
+    expect(renderSidebar("/")).not.toContain('href="/live-tv"');
+    mockLiveTV = { has_channels: false, restricted: false };
+    expect(renderSidebar("/")).not.toContain('href="/live-tv"');
+    mockLiveTV = undefined;
   });
 
   it("uses the shared platform-aware label for the search shortcut", () => {

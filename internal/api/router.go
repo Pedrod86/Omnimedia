@@ -45,6 +45,7 @@ import (
 	"github.com/Silo-Server/silo-server/internal/invitations"
 	"github.com/Silo-Server/silo-server/internal/libraryingest"
 	"github.com/Silo-Server/silo-server/internal/literaryworks"
+	"github.com/Silo-Server/silo-server/internal/livetv"
 	"github.com/Silo-Server/silo-server/internal/logstream"
 	"github.com/Silo-Server/silo-server/internal/mail"
 	"github.com/Silo-Server/silo-server/internal/markers"
@@ -2265,6 +2266,10 @@ func newChiRouter(deps Dependencies) chi.Router {
 
 	if inviteCodeRepo != nil {
 		v2deps.AdminInviteCodes = inviteCodeRepo
+	}
+	if deps.DB != nil && deps.SecretCipher != nil && deps.Config != nil && deps.AppContext != nil {
+		v2deps.LiveTV = livetv.NewService(deps.AppContext, deps.DB, deps.SecretCipher, deps.Config.Auth.JWTSecret,
+			func() string { return deps.CurrentConfig().Playback.FFmpegPath })
 	}
 
 	if apiKeyRepo != nil {

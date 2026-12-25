@@ -23,6 +23,7 @@ export const ADMIN_SETTINGS_PAGE_IDS = [
   "security",
   "library",
   "playback",
+  "live-tv",
   "downloads",
   "providers",
   "watch-sync",
