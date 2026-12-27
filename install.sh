@@ -7,12 +7,16 @@
 # PASS_UI=omnimedia shows Omnimedia's own screens (Save to Home and so on) while
 # everything behind them still comes live from Silo. Run it again to update them.
 # PASS_UI=silo goes back to Silo's screens. Your last choice is remembered.
+#
+# /tv and /phone on this server's address download the newest OmniPlay app, for
+# Downloader on a Firestick. A timer checks for a new release every hour.
 set -euo pipefail
 
 CONF=/etc/caddy/Caddyfile
 SAVED=/etc/silo-pass.conf
 PORT="${PASS_PORT:-8090}"
 UI_DIR=/opt/omnimedia-web
+LINKS=/etc/caddy/omniplay-links
 SOURCE="${PASS_SOURCE:-https://codeload.github.com/Pedrod86/Omnimedia/tar.gz/refs/heads/main}"
 NODE=v22.22.0
 PNPM=10.32.1
@@ -177,6 +181,75 @@ CADDY
 )"
 fi
 
+say "Setting up the OmniPlay download addresses"
+# The app's file names carry their version, so the newest ones are looked up and
+# written as redirects. A failed lookup keeps the addresses that already work.
+cat > /usr/local/bin/omniplay-links <<'SCRIPT'
+#!/usr/bin/env python3
+import json, os, re, subprocess, sys, urllib.request
+
+LINKS = "/etc/caddy/omniplay-links"
+REPO = "Pedrod86/silo-android"
+RELEASES = f"https://github.com/{REPO}/releases"
+
+
+def write(tv, phone):
+    text = "".join(f"handle {path} {{\n\theader Cache-Control no-store\n\tredir {url} 302\n}}\n" for path, url in (("/tv", tv), ("/phone", phone)))
+    old = open(LINKS).read() if os.path.exists(LINKS) else None
+    if text == old:
+        return False
+    with open(LINKS + ".new", "w") as f:
+        f.write(text)
+    os.chmod(LINKS + ".new", 0o644)
+    os.replace(LINKS + ".new", LINKS)
+    return True
+
+
+try:
+    request = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest", headers={"User-Agent": "omniplay-links"})
+    with urllib.request.urlopen(request, timeout=20) as response:
+        release = json.load(response)
+    urls = [asset["browser_download_url"] for asset in release["assets"]]
+    # Only this repository's own files: the address goes into the web server's settings.
+    safe = re.compile(re.escape(RELEASES) + r"/download/[A-Za-z0-9._+-]+/[A-Za-z0-9._+-]+\.apk")
+    urls = [url for url in urls if safe.fullmatch(url)]
+    changed = write(next(u for u in urls if "-tv-" in u), next(u for u in urls if "-phone-" in u))
+except Exception as error:
+    print(f"Could not look up the newest OmniPlay: {error}", file=sys.stderr)
+    if os.path.exists(LINKS):
+        sys.exit(1)
+    changed = write(f"{RELEASES}/latest", f"{RELEASES}/latest")
+if changed and "--reload" in sys.argv:
+    subprocess.run(["systemctl", "reload", "caddy"], check=True)
+SCRIPT
+chmod 755 /usr/local/bin/omniplay-links
+/usr/local/bin/omniplay-links || true
+cat > /etc/systemd/system/omniplay-links.service <<'UNIT'
+[Unit]
+Description=Point /tv and /phone at the newest OmniPlay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/omniplay-links --reload
+UNIT
+cat > /etc/systemd/system/omniplay-links.timer <<'UNIT'
+[Unit]
+Description=Check hourly for a new OmniPlay
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable omniplay-links.timer >/dev/null 2>&1 || true
+systemctl restart omniplay-links.timer || true
+
 say "Setting up the pass-through"
 url_re="$(printf '%s' "$url" | sed 's/[.]/[.]/g')"
 if [ -f "$CONF" ] && ! grep -q 'silo pass-through' "$CONF"; then cp "$CONF" "$CONF.before-silo"; fi
@@ -186,6 +259,7 @@ $site {
 	# Live updates: this address counts as Silo's own; other websites do not.
 	@own expression \`{http.request.header.Origin} == {http.request.scheme} + "://" + {http.request.hostport}\`
 	request_header @own Origin "$url"
+	import $LINKS
 $ui_block
 	handle {
 		reverse_proxy $url {
@@ -214,6 +288,9 @@ for i in $(seq 1 30); do
   if is_silo "$test_url"; then
     say "Done. Your address is: $open"
     echo "Put that in OmniPlay and sign in with a login from your Silo server."
+    echo "To install OmniPlay, type one of these into Downloader or a phone's browser:"
+    echo "  TV or Firestick:  $open/tv"
+    echo "  Phone or tablet:  $open/phone"
     exit 0
   fi
   sleep 2
