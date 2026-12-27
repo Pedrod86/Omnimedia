@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useUserLibraries } from "@/hooks/queries/libraries";
 import SectionEditorDrawer from "@/components/sections/SectionEditorDrawer";
 import type { SettingsSectionEntry } from "@/api/types";
+import { sectionOverrideToWrite } from "@/lib/saveToHome";
 import { toast } from "sonner";
 
 // A stored override as GET /api/v2/profile/sections returns it. We round-trip
@@ -19,28 +20,6 @@ import { toast } from "sonner";
 // overrides for any section the user hadn't just touched, and lost user_config
 // / item_limit / featured on user-added rows.
 type StoredOverride = components["schemas"]["SectionOverride"];
-type OverrideWrite = components["schemas"]["SectionOverrideWrite"];
-
-// toWrite narrows a stored override to the members PUT /api/v2/profile/sections
-// accepts; the store timestamps are read-only.
-function toWrite(o: StoredOverride): OverrideWrite {
-  return {
-    id: o.id || undefined,
-    section_id: o.section_id,
-    position: o.position,
-    hidden: o.hidden,
-    removed: o.removed,
-    section_type: o.section_type,
-    title: o.title,
-    featured: o.featured,
-    item_limit: o.item_limit,
-    config: o.config,
-    is_user_added: o.is_user_added,
-    user_section_type: o.user_section_type,
-    user_config: o.user_config,
-    user_title: o.user_title,
-  };
-}
 
 function emptyOverride(): StoredOverride {
   return {
@@ -161,7 +140,7 @@ export default function ProfileCustomizeHome() {
     try {
       await v2("PUT /api/v2/profile/sections", {
         query: { scope: "home" },
-        body: { overrides: merged.map(toWrite) },
+        body: { overrides: merged.map(sectionOverrideToWrite) },
       });
     } catch {
       toast.error("Could not save section changes. Please retry.");
@@ -199,7 +178,7 @@ export default function ProfileCustomizeHome() {
           overrides: (previous
             ? rawOverrides.map((o) => (o.id === previous.id ? changed : o))
             : [...rawOverrides, changed]
-          ).map(toWrite),
+          ).map(sectionOverrideToWrite),
         },
       });
     } catch (err) {
@@ -317,7 +296,7 @@ export default function ProfileCustomizeHome() {
             try {
               await v2("PUT /api/v2/profile/sections", {
                 query: { scope: "home" },
-                body: { overrides: [...rawOverrides, newRow].map(toWrite) },
+                body: { overrides: [...rawOverrides, newRow].map(sectionOverrideToWrite) },
               });
             } catch (err) {
               toast.error("Could not add section. Please retry.");

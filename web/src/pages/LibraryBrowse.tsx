@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { normalizeQueryDefinition, type QueryDefinition } from "@/api/types";
 import AudiobookGroupsView from "@/components/audiobooks/AudiobookGroupsView";
 import CatalogFiltersPanel from "@/components/catalog/CatalogFiltersPanel";
+import SaveToHomeButton from "@/components/catalog/SaveToHomeButton";
 import ItemGrid from "@/components/ItemGrid";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import { useCatalogWindow } from "@/hooks/queries/catalog";
@@ -250,6 +251,19 @@ export default function LibraryBrowse({
         sortRelevanceScope={sortRelevanceScope}
         libraryType={libraryType}
       />
+      <div className="flex justify-end">
+        <SaveToHomeButton
+          queryDefinition={{
+            ...scopedQueryDefinition,
+            media_scope:
+              libraryType === "series"
+                ? browseType === "episode"
+                  ? "episode"
+                  : "series"
+                : scopedQueryDefinition.media_scope,
+          }}
+        />
+      </div>
       <ItemGrid
         totalItems={totalItems}
         pages={pages}

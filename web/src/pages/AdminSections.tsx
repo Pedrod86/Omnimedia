@@ -49,6 +49,7 @@ import {
   fetchAdminSectionOrderSnapshot,
 } from "@/api/adminSections";
 import { V2ProblemError } from "@/api/v2/request";
+import ProfileCustomSectionsSwitch from "@/components/sections/ProfileCustomSectionsSwitch";
 import SectionEditorDrawer from "@/components/sections/SectionEditorDrawer";
 import {
   SectionDragOverlay,
@@ -975,6 +976,7 @@ export default function AdminSections() {
         <p role="status">Select up to 100 sections per deletion. </p>
       )}
       {snapshotLoading && <p role="status">Loading current section details…</p>}
+      <ProfileCustomSectionsSwitch />
       <Tabs value={scope} onValueChange={handleScopeChange}>
         <TabsList>
           <TabsTrigger value="home" disabled={reorderMutation.isPending}>

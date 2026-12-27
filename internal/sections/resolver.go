@@ -64,14 +64,9 @@ func Resolve(admin []*PageSection, overrides []ProfileSectionOverride) []Resolve
 		result = append(result, rs)
 	}
 
-	for _, o := range userAdded {
-		if o.Removed || o.Hidden {
-			continue
-		}
-		result = append(result, resolveUserAdded(o))
-	}
+	result = appendUserAdded(result, userAdded, false)
 
-	sort.Slice(result, func(i, j int) bool {
+	sort.SliceStable(result, func(i, j int) bool {
 		return result[i].Position < result[j].Position
 	})
 
@@ -133,17 +128,44 @@ func ResolveForSettings(admin []*PageSection, overrides []ProfileSectionOverride
 		result = append(result, rs)
 	}
 
+	result = appendUserAdded(result, userAdded, true)
+
+	sort.SliceStable(result, func(i, j int) bool {
+		return result[i].Position < result[j].Position
+	})
+
+	return result
+}
+
+// appendUserAdded adds the profile-built sections to a page. A section saved
+// without a position goes after every positioned one, in saved order, so a new
+// row never displaces the rows the page already shows. Hidden sections count
+// toward that placement either way, which keeps the page and the settings
+// screen in the same order.
+func appendUserAdded(result []ResolvedSection, userAdded []ProfileSectionOverride, includeHidden bool) []ResolvedSection {
+	next := 0
+	for _, s := range result {
+		next = max(next, s.Position+1)
+	}
+	for _, o := range userAdded {
+		if !o.Removed && o.Position != nil {
+			next = max(next, *o.Position+1)
+		}
+	}
 	for _, o := range userAdded {
 		if o.Removed {
 			continue
 		}
-		result = append(result, resolveUserAdded(o))
+		rs := resolveUserAdded(o)
+		if o.Position == nil {
+			rs.Position = next
+			next++
+		}
+		if o.Hidden && !includeHidden {
+			continue
+		}
+		result = append(result, rs)
 	}
-
-	sort.Slice(result, func(i, j int) bool {
-		return result[i].Position < result[j].Position
-	})
-
 	return result
 }
 

@@ -34,6 +34,10 @@ vi.mock("@/components/catalog/CatalogFiltersPanel", () => ({
   ),
 }));
 
+vi.mock("@/components/catalog/SaveToHomeButton", () => ({
+  default: () => <div>Save to Home</div>,
+}));
+
 import LibraryBrowse from "./LibraryBrowse";
 
 describe("LibraryBrowse", () => {

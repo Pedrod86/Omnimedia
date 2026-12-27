@@ -257,3 +257,30 @@ func TestResolveBackwardCompatLegacyUserAdded(t *testing.T) {
 		t.Fatalf("legacy user-added not resolved correctly: %+v", resolved)
 	}
 }
+
+func TestResolve_UnpositionedCustomSectionsGoLast(t *testing.T) {
+	admin := []*PageSection{
+		{ID: "1", Position: 0, SectionType: SectionRecentlyAdded, Title: "A", ItemLimit: 20, Config: json.RawMessage(`{}`)},
+		{ID: "2", Position: 1, SectionType: SectionFavorites, Title: "B", ItemLimit: 20, Config: json.RawMessage(`{}`)},
+	}
+	pos := 5
+	overrides := []ProfileSectionOverride{
+		{ID: "new-1", UserSectionType: "custom_filter", UserTitle: "Sci-Fi Night"},
+		{ID: "new-2", UserSectionType: "custom_filter", UserTitle: "Nineties"},
+		{ID: "placed", UserSectionType: "custom_filter", UserTitle: "Placed", Position: &pos},
+	}
+	want := []string{"1", "2", "placed", "new-1", "new-2"}
+	for name, got := range map[string][]ResolvedSection{
+		"page":     Resolve(admin, overrides),
+		"settings": ResolveForSettings(admin, overrides),
+	} {
+		if len(got) != len(want) {
+			t.Fatalf("%s: got %d sections, want %d", name, len(got), len(want))
+		}
+		for i, id := range want {
+			if got[i].ID != id {
+				t.Errorf("%s: section %d = %q, want %q", name, i, got[i].ID, id)
+			}
+		}
+	}
+}
