@@ -3,11 +3,19 @@
 # People open this server's address and get your Silo server, live.
 # Nothing is copied: no videos, posters or library lists are kept here.
 # Safe to run again, for example to change the Silo address or add a domain.
+#
+# PASS_UI=omnimedia shows Omnimedia's own screens (Save to Home and so on) while
+# everything behind them still comes live from Silo. Run it again to update them.
+# PASS_UI=silo goes back to Silo's screens. Your last choice is remembered.
 set -euo pipefail
 
 CONF=/etc/caddy/Caddyfile
 SAVED=/etc/silo-pass.conf
 PORT="${PASS_PORT:-8090}"
+UI_DIR=/opt/omnimedia-web
+SOURCE="${PASS_SOURCE:-https://codeload.github.com/Pedrod86/Omnimedia/tar.gz/refs/heads/main}"
+NODE=v22.22.0
+PNPM=10.32.1
 
 say() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31mStopped: %s\033[0m\n' "$*" >&2; exit 1; }
@@ -15,6 +23,10 @@ ask() { local v; read -rp "$1" v </dev/tty; printf '%s' "$v"; }
 
 [ "$(id -u)" = 0 ] || die "run it with sudo: sudo bash install.sh"
 command -v apt-get >/dev/null || die "this is made for Ubuntu"
+
+ui="${PASS_UI:-$(sed -n 's/^PASS_UI=//p' "$SAVED" 2>/dev/null | head -1 || true)}"
+ui="${ui:-silo}"
+case "$ui" in silo|omnimedia) ;; *) die "PASS_UI must be silo or omnimedia" ;; esac
 
 old_url="$(sed -n 's/^SILO_URL=//p' "$SAVED" /etc/silo-link.env 2>/dev/null | head -1 || true)"
 
@@ -81,6 +93,90 @@ else
   cookie='header_down Set-Cookie "(?i)^(.*?);\s*Secure(.*)$" "$1$2"'
 fi
 
+# Builds Omnimedia's screens in a temporary folder and swaps them in only when
+# the build worked, so a failure leaves the running site as it was.
+build_ui() {
+  local arch tmp free
+  case "$(uname -m)" in x86_64) arch=x64 ;; aarch64) arch=arm64 ;; *) die "Omnimedia's screens cannot be built on $(uname -m)" ;; esac
+  # Save to Home needs this part of Silo's API; an older Silo answers 404.
+  [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url/api/v2/profile/sections/flags")" = 401 ] ||
+    die "your Silo server is too old for Omnimedia's screens. Nothing was changed"
+  free="$(df -Pm /var/tmp | awk 'NR==2 {print $4}')"
+  [ "$free" -ge 3000 ] || die "building needs 3 GB of free disk space for a few minutes. Nothing was changed"
+  tmp="$(mktemp -d /var/tmp/omnimedia-web.XXXXXX)"
+  trap "rm -rf '$tmp'" EXIT
+  echo "Downloading..."
+  mkdir "$tmp/node" "$tmp/src"
+  curl -fsSL "https://nodejs.org/dist/$NODE/node-$NODE-linux-$arch.tar.gz" -o "$tmp/node-$NODE-linux-$arch.tar.gz" || die "could not download Node.js"
+  curl -fsSL "https://nodejs.org/dist/$NODE/SHASUMS256.txt" -o "$tmp/sums" || die "could not download Node.js"
+  (cd "$tmp" && grep " node-$NODE-linux-$arch.tar.gz\$" sums | sha256sum -c --quiet -) || die "the Node.js download was damaged; run this again"
+  tar -xzf "$tmp/node-$NODE-linux-$arch.tar.gz" -C "$tmp/node" --strip-components=1
+  curl -fsSL "$SOURCE" | tar -xz -C "$tmp/src" --strip-components=1 || die "could not download Omnimedia"
+  echo "Building (this can take several minutes)..."
+  if ! (
+    export HOME="$tmp" PATH="$tmp/node/bin:$PATH" CI=1
+    cd "$tmp/src/web"
+    npm install --global --prefix "$tmp/node" "pnpm@$PNPM"
+    pnpm install --frozen-lockfile --store-dir "$tmp/store"
+    NODE_OPTIONS=--max-old-space-size=3072 pnpm exec vite build
+  ) >/tmp/omnimedia-web.log 2>&1 || [ ! -f "$tmp/src/web/dist/index.html" ]; then
+    tail -n 15 /tmp/omnimedia-web.log
+    die "the build failed (this server may need about 3 GB of free memory). Your site was not changed"
+  fi
+  rm -rf "$UI_DIR.new"
+  cp -r "$tmp/src/web/dist" "$UI_DIR.new"
+  chmod -R a+rX "$UI_DIR.new"
+  rm -rf "$UI_DIR"
+  mv "$UI_DIR.new" "$UI_DIR"
+  rm -rf "$tmp"
+  trap - EXIT
+}
+
+ui_block=""
+if [ "$ui" = omnimedia ]; then
+  say "Preparing Omnimedia's screens"
+  build_ui
+  # Same headers as internal/server/frontend.go; keep the policy in step with it.
+  ui_block="$(cat <<CADDY
+	@ui {
+		method GET HEAD
+		not path /api /api/*
+	}
+	handle @ui {
+		root * $UI_DIR
+		header X-Content-Type-Options nosniff
+		@asset {
+			path /assets/*
+			file
+		}
+		handle @asset {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server {
+				precompressed br gzip
+			}
+		}
+		handle /assets/* {
+			respond 404
+		}
+		@static {
+			file
+			not path / /index.html
+		}
+		handle @static {
+			header Cache-Control no-cache
+			file_server
+		}
+		handle {
+			rewrite * /index.html
+			header Cache-Control no-cache
+			header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' blob:; img-src 'self' blob: data: http: https:; font-src 'self' blob: data:; media-src 'self' blob: http: https:; connect-src 'self' ws: wss: http: https:; worker-src 'self' blob:; frame-src 'self' blob: https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+			file_server
+		}
+	}
+CADDY
+)"
+fi
+
 say "Setting up the pass-through"
 url_re="$(printf '%s' "$url" | sed 's/[.]/[.]/g')"
 if [ -f "$CONF" ] && ! grep -q 'silo pass-through' "$CONF"; then cp "$CONF" "$CONF.before-silo"; fi
@@ -90,19 +186,23 @@ $site {
 	# Live updates: this address counts as Silo's own; other websites do not.
 	@own expression \`{http.request.header.Origin} == {http.request.scheme} + "://" + {http.request.hostport}\`
 	request_header @own Origin "$url"
-	reverse_proxy $url {
-		# Send video on as it arrives; never save it here.
-		flush_interval -1
-		header_up Host {upstream_hostport}
-		header_up -X-Forwarded-Host
-		header_up -X-Forwarded-Proto
-		header_down Location "^$url_re(/.*)?\$" "\$1"
-		$cookie
+$ui_block
+	handle {
+		reverse_proxy $url {
+			# Send video on as it arrives; never save it here.
+			flush_interval -1
+			header_up Host {upstream_hostport}
+			header_up -X-Forwarded-Host
+			header_up -X-Forwarded-Proto
+			header_down Location "^$url_re(/.*)?\$" "\$1"
+			$cookie
+		}
 	}
 }
 CADDY
 caddy validate --config "$CONF" --adapter caddyfile >/tmp/silo-pass.log 2>&1 || { cat /tmp/silo-pass.log; die "the web server did not accept its settings"; }
-printf 'SILO_URL=%s\n' "$url" > "$SAVED"
+printf 'SILO_URL=%s\nPASS_UI=%s\n' "$url" "$ui" > "$SAVED"
+[ "$ui" = omnimedia ] || rm -rf "$UI_DIR"
 systemctl enable caddy >/dev/null 2>&1
 systemctl restart caddy || die "the web server did not start. See: journalctl -u caddy -n 30"
 

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { v2 } from "@/api/v2/request";
+import { isNotFoundProblem, v2 } from "@/api/v2/request";
 import { adminSectionMutationMessage } from "@/api/adminSections";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -21,7 +21,11 @@ async function fetchSettings() {
 /** Lets an administrator allow every profile to save its own filtered Home rows. */
 export default function ProfileCustomSectionsSwitch() {
   const queryClient = useQueryClient();
-  const { data } = useQuery({ queryKey: SETTINGS_KEY, queryFn: fetchSettings });
+  const { data, error } = useQuery({
+    queryKey: SETTINGS_KEY,
+    queryFn: fetchSettings,
+    retry: (count, err) => !isNotFoundProblem(err) && count < 3,
+  });
   const save = useMutation({
     mutationFn: async (allowed: boolean) => {
       if (!data?.etag) throw new Error("Reload this page before changing the setting.");
@@ -38,6 +42,9 @@ export default function ProfileCustomSectionsSwitch() {
         queryClient.invalidateQueries({ queryKey: ["profile-section-flags"] }),
       ]),
   });
+
+  // Newer Silo servers dropped the setting: there, every profile may save rows.
+  if (isNotFoundProblem(error)) return null;
 
   return (
     <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
