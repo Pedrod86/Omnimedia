@@ -38,7 +38,7 @@ function model(overrides: Partial<SettingsOverviewModel> = {}): SettingsOverview
         label: "Email",
         state: "off",
         stateText: "Not set up",
-        detail: "Invites and resets can't send",
+        detail: "Password resets can't send",
         action: { label: "Set up", page: "notifications" },
       },
     ],

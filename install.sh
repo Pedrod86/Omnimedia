@@ -260,6 +260,22 @@ $site {
 	@own expression \`{http.request.header.Origin} == {http.request.scheme} + "://" + {http.request.hostport}\`
 	request_header @own Origin "$url"
 	import $LINKS
+	# No invitation links, invite codes or signing up through this address. The
+	# same routes as internal/api/no_invitations.go; keep both in step.
+	@signup_status {
+		method GET HEAD
+		path /api/v1/auth/signup /api/v2/auth/signup
+	}
+	handle @signup_status {
+		header Content-Type application/json
+		header Cache-Control no-store
+		respond \`{"enabled":false}\` 200
+	}
+	@invites path /api/v1/invitations /api/v1/invitations/* /api/v2/invitations /api/v2/invitations/* /api/v1/admin/invitations /api/v1/admin/invitations/* /api/v2/admin/invitations /api/v2/admin/invitations/* /api/v1/admin/invite-codes /api/v1/admin/invite-codes/* /api/v2/admin/invite-codes /api/v2/admin/invite-codes/* /api/v1/auth/signup /api/v1/auth/signup/* /api/v2/auth/signup /api/v2/auth/signup/* /invite/* /signup
+	handle @invites {
+		header Cache-Control no-store
+		respond "Invitations are turned off on this server." 404
+	}
 $ui_block
 	handle {
 		reverse_proxy $url {

@@ -4,7 +4,7 @@ import { Link, useLocation, useParams } from "react-router";
 import ViewTransitionLink from "@/components/ViewTransitionLink";
 import {
   getProfileMenuSide,
-  groupAppNavLinks,
+  selectAppNavLinks,
   isSidebarExpanded,
   isSidebarRailCollapsed,
   libraryRowShift,
@@ -227,11 +227,8 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
         });
       }
     }
-    return links;
+    return selectAppNavLinks(links);
   }, [pluginSettings]);
-  // Grouped view of the Apps entries (null → keep the flat list under the
-  // single "Apps" header). See groupAppNavLinks for the SDK category contract.
-  const pluginNavGroups = useMemo(() => groupAppNavLinks(pluginNavLinks), [pluginNavLinks]);
   const primaryMenuLinks = useMemo<ResolvedPrimaryMenuLink[] | null>(() => {
     if (!primaryMenu) return null;
 
@@ -437,6 +434,25 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
 
   const renderAppNavList = (links: AppNavLink[]) => (
     <ul className="list-none space-y-0.5">
+      {showLiveTVNav && (
+        <li>
+          <ViewTransitionLink
+            to="/live-tv"
+            onClick={onNavigate}
+            className={navLinkClass("/live-tv")}
+            aria-current={isActive("/live-tv") ? "page" : undefined}
+          >
+            {isActive("/live-tv") && (
+              <span
+                className="absolute top-1/2 left-0 h-[18px] w-[3px] -translate-y-1/2 rounded-r-sm"
+                style={{ background: "var(--primary)" }}
+              />
+            )}
+            <Tv className="h-[18px] w-[18px] shrink-0" />
+            <SidebarLabel show={showLabels}>Live TV</SidebarLabel>
+          </ViewTransitionLink>
+        </li>
+      )}
       {links.map((link) => (
         <li key={link.id}>
           <a
@@ -764,25 +780,6 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
                   </ViewTransitionLink>
                 </li>
               ) : null}
-              {showLiveTVNav && (
-                <li>
-                  <ViewTransitionLink
-                    to="/live-tv"
-                    onClick={onNavigate}
-                    className={navLinkClass("/live-tv")}
-                    aria-current={isActive("/live-tv") ? "page" : undefined}
-                  >
-                    {isActive("/live-tv") && (
-                      <span
-                        className="absolute top-1/2 left-0 h-[18px] w-[3px] -translate-y-1/2 rounded-r-sm"
-                        style={{ background: "var(--primary)" }}
-                      />
-                    )}
-                    <Tv className="h-[18px] w-[18px] shrink-0" />
-                    <SidebarLabel show={showLabels}>Live TV</SidebarLabel>
-                  </ViewTransitionLink>
-                </li>
-              )}
               {showRequestsNav && (
                 <li>
                   <ViewTransitionLink
@@ -956,26 +953,11 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
             </ul>
           </div>
 
-          {/* Apps (plugin-supplied user navigation), grouped by the first
-            segment of the manifest's slash-delimited category when 2+
-            distinct categories exist; flat list otherwise. */}
-          {pluginNavLinks.length > 0 && (
+          {/* Apps: Live TV and the plugins chosen in selectAppNavLinks. */}
+          {(showLiveTVNav || pluginNavLinks.length > 0) && (
             <div className="sidebar-apps">
               <SidebarSectionHeader show={showLabels}>Apps</SidebarSectionHeader>
-              {pluginNavGroups ? (
-                <div className="space-y-3">
-                  {pluginNavGroups.map((group) => (
-                    <div key={group.category} className="sidebar-apps-group">
-                      <SidebarSectionHeader show={showLabels}>
-                        {group.category}
-                      </SidebarSectionHeader>
-                      {renderAppNavList(group.links)}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                renderAppNavList(pluginNavLinks)
-              )}
+              {renderAppNavList(pluginNavLinks)}
             </div>
           )}
         </nav>

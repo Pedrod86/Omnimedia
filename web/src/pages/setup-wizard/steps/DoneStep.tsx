@@ -12,7 +12,7 @@ import { SKIPPABLE_STEPS } from "../setupStorage";
 
 const AFTER_SETUP_LINKS = [
   { to: "/admin/libraries", label: "Scan and manage libraries" },
-  { to: "/admin/users", label: "Invite people" },
+  { to: "/admin/users", label: "Add people" },
   { to: "/admin/nodes", label: "Add transcode or proxy nodes" },
   { to: "/admin/settings/general", label: "All settings" },
 ];

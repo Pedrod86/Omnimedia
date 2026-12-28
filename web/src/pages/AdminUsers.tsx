@@ -1,6 +1,6 @@
 import { useState, useId, useMemo, useRef } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 import type { AdminUser, CreateUserRequest, UpdateUserRequest } from "@/api/types";
 import {
   useAdminUsers,
@@ -10,7 +10,6 @@ import {
   useViewerIsOwner,
 } from "@/hooks/queries/admin/users";
 import { accountRoleLabel, canManageAccount, canViewAsAccount } from "@/lib/accountOwner";
-import { useAdminServerSettings } from "@/hooks/queries/admin/settings";
 import { useAdminLibraries } from "@/hooks/queries/admin/libraries";
 import { useAccessGroups } from "@/hooks/queries/admin/accessGroups";
 import {
@@ -54,7 +53,6 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  ArrowRight,
   ChevronDown,
   ChevronUp,
   History,
@@ -76,8 +74,6 @@ import {
 } from "@/api/v2/adminUsers";
 import { V2ProblemError } from "@/api/v2/request";
 import { Skeleton } from "@/components/ui/skeleton";
-import InvitationsTab from "./admin-settings/InvitationsTab";
-import InviteCodesTab from "./admin-settings/InviteCodesTab";
 import {
   PERMISSION_MARKER_EDIT,
   PERMISSION_METADATA_CURATION,
@@ -90,15 +86,6 @@ import { INVALID_EMAIL_MESSAGE, isValidEmail } from "@/lib/email";
 const PAGE_SIZE_OPTIONS = ["25", "50", "100"] as const;
 type UserSortField = "username" | "email" | "role" | "enabled" | "created_at" | "last_active_at";
 type SortDirection = "asc" | "desc";
-
-// Tab ids are a URL contract: other pages deep-link here (General settings
-// points at ?tab=invite-codes), so reuse the trigger values verbatim.
-const ADMIN_USERS_TABS = ["users", "invitations", "invite-codes"] as const;
-type AdminUsersTab = (typeof ADMIN_USERS_TABS)[number];
-
-function normalizeAdminUsersTab(value: string | null): AdminUsersTab {
-  return ADMIN_USERS_TABS.includes(value as AdminUsersTab) ? (value as AdminUsersTab) : "users";
-}
 
 export default function AdminUsers() {
   useAuth();
@@ -115,10 +102,6 @@ function AdminUsersPage() {
   const [actionError, setActionError] = useState("");
   const busy = useRef(false);
   const formBusy = useRef(false);
-  const { data: serverSettings } = useAdminServerSettings();
-  const signupsEnabled = serverSettings?.["signup.enabled"] === "true";
-  const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = normalizeAdminUsersTab(searchParams.get("tab"));
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUserEditor | null>(null);
   const [confirmDeleteUser, setConfirmDeleteUser] = useState<AdminUserEditor | null>(null);
@@ -190,20 +173,6 @@ function AdminUsersPage() {
     void loadEditor(u, true);
   }
 
-  function setActiveTab(value: string) {
-    const nextTab = normalizeAdminUsersTab(value);
-    const next = new URLSearchParams(searchParams);
-
-    // The default tab stays the bare /admin/users URL.
-    if (nextTab === "users") {
-      next.delete("tab");
-    } else {
-      next.set("tab", nextTab);
-    }
-
-    setSearchParams(next, { replace: true });
-  }
-
   if (isLoading)
     return (
       <div className="space-y-3">
@@ -243,26 +212,8 @@ function AdminUsersPage() {
         <div className="space-y-3">
           <h1 className="page-title text-[clamp(2rem,4vw,3rem)]">Users</h1>
           <p className="page-subtitle text-sm sm:text-base">
-            Manage access, defaults, and invite flow for the people using Silo.
+            Manage accounts and access for the people using Omnimedia.
           </p>
-          {serverSettings !== undefined && (
-            <Link
-              to="/admin/settings/general"
-              className="inline-flex w-fit items-center gap-1 hover:opacity-80"
-            >
-              <Badge
-                variant={signupsEnabled ? "outline" : "secondary"}
-                className={
-                  signupsEnabled
-                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
-                    : undefined
-                }
-              >
-                {signupsEnabled ? "Public signups on" : "Public signups off"}
-                <ArrowRight className="h-3 w-3" aria-hidden="true" />
-              </Badge>
-            </Link>
-          )}
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" asChild>
@@ -302,293 +253,277 @@ function AdminUsersPage() {
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList variant="line" className="border-border w-full justify-start border-b">
-          <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="invitations">Invitations</TabsTrigger>
-          <TabsTrigger value="invite-codes">Invite Codes</TabsTrigger>
-        </TabsList>
-        <TabsContent value="users" className="pt-4">
-          <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-            <div className="relative flex-1">
-              <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-              <Input
-                placeholder="Search by username or email..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(0);
-                }}
-                className="pr-9 pl-9"
-              />
-              {search && (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => {
-                    setSearch("");
-                    setPage(0);
-                  }}
-                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-            <Select
-              value={groupFilter}
-              onValueChange={(value) => {
-                setGroupFilter(value);
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+          <Input
+            placeholder="Search by username or email..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(0);
+            }}
+            className="pr-9 pl-9"
+          />
+          {search && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => {
+                setSearch("");
                 setPage(0);
               }}
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
             >
-              <SelectTrigger className="sm:w-56" aria-label="Filter by access group">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All groups</SelectItem>
-                {accessGroups.map((group) => (
-                  <SelectItem key={group.id} value={String(group.id)}>
-                    {group.name}
-                  </SelectItem>
-                ))}
-                <SelectItem value="none">No group</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          {accessGroupsQuery.isError && (
-            <div role="alert" className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-              Could not load access groups, so group names and group filters are unavailable.
-              <Button variant="outline" size="sm" onClick={() => void accessGroupsQuery.refetch()}>
-                Retry
-              </Button>
-            </div>
+              <X className="h-4 w-4" />
+            </button>
           )}
-          <div className="surface-panel overflow-x-auto rounded-2xl border-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <SortableUserHead
-                    field="username"
-                    activeField={sortField}
-                    activeDir={sortDir}
-                    onSort={handleSort}
-                  >
-                    Username
-                  </SortableUserHead>
-                  <SortableUserHead
-                    field="email"
-                    activeField={sortField}
-                    activeDir={sortDir}
-                    onSort={handleSort}
-                  >
-                    Email
-                  </SortableUserHead>
-                  <SortableUserHead
-                    field="role"
-                    activeField={sortField}
-                    activeDir={sortDir}
-                    onSort={handleSort}
-                  >
-                    Role
-                  </SortableUserHead>
-                  <TableHead>Group</TableHead>
-                  <SortableUserHead
-                    field="enabled"
-                    activeField={sortField}
-                    activeDir={sortDir}
-                    onSort={handleSort}
-                  >
-                    Status
-                  </SortableUserHead>
-                  <SortableUserHead
-                    field="created_at"
-                    activeField={sortField}
-                    activeDir={sortDir}
-                    onSort={handleSort}
-                  >
-                    Created
-                  </SortableUserHead>
-                  <SortableUserHead
-                    field="last_active_at"
-                    activeField={sortField}
-                    activeDir={sortDir}
-                    onSort={handleSort}
-                  >
-                    Last Active
-                  </SortableUserHead>
-                  <TableHead className="w-32">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {paginatedUsers.map((u) => (
-                  <TableRow key={u.id}>
-                    <TableCell>
-                      <Link to={`/admin/users/${u.id}`} className="font-medium hover:underline">
-                        {u.username}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{u.email}</TableCell>
-                    <TableCell>
-                      <Badge variant={u.role === "admin" ? "default" : "secondary"}>
-                        {accountRoleLabel(u)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {u.role === "admin" ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : u.access_group_id == null ? (
-                        <span className="text-muted-foreground">No group</span>
-                      ) : (
-                        <Link
-                          to={`/admin/access-groups/${u.access_group_id}`}
-                          className="hover:underline"
-                        >
-                          {groupNames.get(String(u.access_group_id)) ?? "Unknown group"}
-                        </Link>
+        </div>
+        <Select
+          value={groupFilter}
+          onValueChange={(value) => {
+            setGroupFilter(value);
+            setPage(0);
+          }}
+        >
+          <SelectTrigger className="sm:w-56" aria-label="Filter by access group">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All groups</SelectItem>
+            {accessGroups.map((group) => (
+              <SelectItem key={group.id} value={String(group.id)}>
+                {group.name}
+              </SelectItem>
+            ))}
+            <SelectItem value="none">No group</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      {accessGroupsQuery.isError && (
+        <div role="alert" className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+          Could not load access groups, so group names and group filters are unavailable.
+          <Button variant="outline" size="sm" onClick={() => void accessGroupsQuery.refetch()}>
+            Retry
+          </Button>
+        </div>
+      )}
+      <div className="surface-panel overflow-x-auto rounded-2xl border-0">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <SortableUserHead
+                field="username"
+                activeField={sortField}
+                activeDir={sortDir}
+                onSort={handleSort}
+              >
+                Username
+              </SortableUserHead>
+              <SortableUserHead
+                field="email"
+                activeField={sortField}
+                activeDir={sortDir}
+                onSort={handleSort}
+              >
+                Email
+              </SortableUserHead>
+              <SortableUserHead
+                field="role"
+                activeField={sortField}
+                activeDir={sortDir}
+                onSort={handleSort}
+              >
+                Role
+              </SortableUserHead>
+              <TableHead>Group</TableHead>
+              <SortableUserHead
+                field="enabled"
+                activeField={sortField}
+                activeDir={sortDir}
+                onSort={handleSort}
+              >
+                Status
+              </SortableUserHead>
+              <SortableUserHead
+                field="created_at"
+                activeField={sortField}
+                activeDir={sortDir}
+                onSort={handleSort}
+              >
+                Created
+              </SortableUserHead>
+              <SortableUserHead
+                field="last_active_at"
+                activeField={sortField}
+                activeDir={sortDir}
+                onSort={handleSort}
+              >
+                Last Active
+              </SortableUserHead>
+              <TableHead className="w-32">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {paginatedUsers.map((u) => (
+              <TableRow key={u.id}>
+                <TableCell>
+                  <Link to={`/admin/users/${u.id}`} className="font-medium hover:underline">
+                    {u.username}
+                  </Link>
+                </TableCell>
+                <TableCell>{u.email}</TableCell>
+                <TableCell>
+                  <Badge variant={u.role === "admin" ? "default" : "secondary"}>
+                    {accountRoleLabel(u)}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  {u.role === "admin" ? (
+                    <span className="text-muted-foreground">—</span>
+                  ) : u.access_group_id == null ? (
+                    <span className="text-muted-foreground">No group</span>
+                  ) : (
+                    <Link
+                      to={`/admin/access-groups/${u.access_group_id}`}
+                      className="hover:underline"
+                    >
+                      {groupNames.get(String(u.access_group_id)) ?? "Unknown group"}
+                    </Link>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <Badge variant={u.enabled ? "outline" : "destructive"}>
+                    {u.enabled ? "Active" : "Disabled"}
+                  </Badge>
+                </TableCell>
+                <TableCell title={formatFullDateTime(u.created_at)}>
+                  {formatDateTime(u.created_at)}
+                </TableCell>
+                <TableCell title={u.last_active_at ? formatFullDateTime(u.last_active_at) : ""}>
+                  {formatRelativeTime(u.last_active_at, "Never")}
+                </TableCell>
+                <TableCell>
+                  <TooltipProvider delayDuration={0}>
+                    <div className="flex gap-1">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button asChild variant="ghost" size="icon" className="h-7 w-7">
+                            <Link
+                              to={`/admin/history?user_id=${u.id}`}
+                              aria-label={`View ${u.username} playback history`}
+                            >
+                              <History className="h-3 w-3" aria-hidden="true" />
+                            </Link>
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>View playback history</TooltipContent>
+                      </Tooltip>
+                      {available && canViewAsAccount(u, viewerId, viewerIsOwner) && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              aria-label={`View as user: ${u.username}`}
+                              onClick={() => setImpersonatingUser(u)}
+                            >
+                              <UserRound className="h-3 w-3" aria-hidden="true" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>View as user</TooltipContent>
+                        </Tooltip>
                       )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={u.enabled ? "outline" : "destructive"}>
-                        {u.enabled ? "Active" : "Disabled"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell title={formatFullDateTime(u.created_at)}>
-                      {formatDateTime(u.created_at)}
-                    </TableCell>
-                    <TableCell title={u.last_active_at ? formatFullDateTime(u.last_active_at) : ""}>
-                      {formatRelativeTime(u.last_active_at, "Never")}
-                    </TableCell>
-                    <TableCell>
-                      <TooltipProvider delayDuration={0}>
-                        <div className="flex gap-1">
+                      {canManageAccount(u, viewerId, viewerIsOwner) && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              aria-label={`Edit ${u.username}`}
+                              onClick={() => {
+                                void loadEditor(u);
+                              }}
+                            >
+                              <Pencil className="h-3 w-3" aria-hidden="true" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Edit user</TooltipContent>
+                        </Tooltip>
+                      )}
+                      {!u.is_owner &&
+                        u.id !== viewerId &&
+                        canManageAccount(u, viewerId, viewerIsOwner) && (
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Button asChild variant="ghost" size="icon" className="h-7 w-7">
-                                <Link
-                                  to={`/admin/history?user_id=${u.id}`}
-                                  aria-label={`View ${u.username} playback history`}
-                                >
-                                  <History className="h-3 w-3" aria-hidden="true" />
-                                </Link>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7"
+                                aria-label={`Delete ${u.username}`}
+                                onClick={() => handleDelete(u)}
+                              >
+                                <Trash2 className="h-3 w-3" aria-hidden="true" />
                               </Button>
                             </TooltipTrigger>
-                            <TooltipContent>View playback history</TooltipContent>
+                            <TooltipContent>Delete user</TooltipContent>
                           </Tooltip>
-                          {available && canViewAsAccount(u, viewerId, viewerIsOwner) && (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-7 w-7"
-                                  aria-label={`View as user: ${u.username}`}
-                                  onClick={() => setImpersonatingUser(u)}
-                                >
-                                  <UserRound className="h-3 w-3" aria-hidden="true" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>View as user</TooltipContent>
-                            </Tooltip>
-                          )}
-                          {canManageAccount(u, viewerId, viewerIsOwner) && (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-7 w-7"
-                                  aria-label={`Edit ${u.username}`}
-                                  onClick={() => {
-                                    void loadEditor(u);
-                                  }}
-                                >
-                                  <Pencil className="h-3 w-3" aria-hidden="true" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>Edit user</TooltipContent>
-                            </Tooltip>
-                          )}
-                          {!u.is_owner &&
-                            u.id !== viewerId &&
-                            canManageAccount(u, viewerId, viewerIsOwner) && (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-7 w-7"
-                                    aria-label={`Delete ${u.username}`}
-                                    onClick={() => handleDelete(u)}
-                                  >
-                                    <Trash2 className="h-3 w-3" aria-hidden="true" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>Delete user</TooltipContent>
-                              </Tooltip>
-                            )}
-                        </div>
-                      </TooltipProvider>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            {total > pageSize && (
-              <div className="flex items-center justify-between px-4 py-4">
-                <div className="flex items-center gap-4">
-                  <span className="text-muted-foreground text-sm">
-                    Showing {page * pageSize + 1}-{Math.min((page + 1) * pageSize, total)} of{" "}
-                    {total}
-                  </span>
-                  <Select
-                    value={String(pageSize)}
-                    onValueChange={(v) => {
-                      setPageSize(Number(v));
-                      setPage(0);
-                    }}
-                  >
-                    <SelectTrigger className="h-8 w-[100px]">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {PAGE_SIZE_OPTIONS.map((size) => (
-                        <SelectItem key={size} value={size}>
-                          {size} rows
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPage((p) => p - 1)}
-                    disabled={page === 0}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPage((p) => p + 1)}
-                    disabled={(page + 1) * pageSize >= total}
-                  >
-                    Next
-                  </Button>
-                </div>
-              </div>
-            )}
+                        )}
+                    </div>
+                  </TooltipProvider>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {total > pageSize && (
+          <div className="flex items-center justify-between px-4 py-4">
+            <div className="flex items-center gap-4">
+              <span className="text-muted-foreground text-sm">
+                Showing {page * pageSize + 1}-{Math.min((page + 1) * pageSize, total)} of {total}
+              </span>
+              <Select
+                value={String(pageSize)}
+                onValueChange={(v) => {
+                  setPageSize(Number(v));
+                  setPage(0);
+                }}
+              >
+                <SelectTrigger className="h-8 w-[100px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <SelectItem key={size} value={size}>
+                      {size} rows
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage((p) => p - 1)}
+                disabled={page === 0}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage((p) => p + 1)}
+                disabled={(page + 1) * pageSize >= total}
+              >
+                Next
+              </Button>
+            </div>
           </div>
-        </TabsContent>
-        <TabsContent value="invitations" className="pt-4">
-          <InvitationsTab />
-        </TabsContent>
-        <TabsContent value="invite-codes" className="pt-4">
-          <InviteCodesTab />
-        </TabsContent>
-      </Tabs>
+        )}
+      </div>
     </div>
   );
 }

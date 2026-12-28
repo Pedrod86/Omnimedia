@@ -11,7 +11,7 @@ import { SEARCH_SHORTCUT_LABEL } from "@/lib/keyboardShortcut";
 import AppSidebar from "./AppSidebar";
 import {
   getProfileMenuSide,
-  groupAppNavLinks,
+  selectAppNavLinks,
   isSidebarExpanded,
   isSidebarRailCollapsed,
   libraryRowShift,
@@ -422,60 +422,27 @@ describe("AppSidebar", () => {
     }
   });
 
-  it("keeps a flat Apps list when fewer than 2 distinct categories exist", () => {
+  it("lists only the chosen apps, flat under one Apps header", () => {
+    mockLiveTV = { has_channels: true, restricted: false };
     mockPluginInstallations = [
-      pluginInstallation(1, "alpha-app", "Alpha", "Tools/Utilities"),
-      pluginInstallation(2, "beta-app", "Beta", "Tools"),
+      pluginInstallation(1, "community.book-lookup", "Book Lookup", "Books"),
+      pluginInstallation(2, "community.ai-assistant", "AI Assistant"),
+      pluginInstallation(3, "community.sports-hub", "Sports"),
+      pluginInstallation(4, "community.aiostreams", "AIOStreams", "Video"),
+      pluginInstallation(5, "beta-app", "Beta", "Tools/Utilities"),
     ];
 
     const markup = renderSidebar("/");
+    mockLiveTV = undefined;
 
-    expect(markup).toContain(">Apps<");
-    expect(markup).toContain(">Alpha<");
-    expect(markup).toContain(">Beta<");
-    // Both plugins share the first category segment "Tools", so no
-    // per-category sub-headers should render.
-    expect(markup).not.toContain(">Tools<");
-    expect(markup).not.toContain(">Other<");
-  });
-
-  it("groups Apps entries by first category segment with Other last when 2+ categories exist", () => {
-    mockPluginInstallations = [
-      pluginInstallation(1, "alpha-app", "Alpha", "Tools/Utilities"),
-      pluginInstallation(2, "beta-app", "Beta", "Extras"),
-      pluginInstallation(3, "gamma-app", "Gamma"),
-    ];
-
-    const markup = renderSidebar("/");
-
-    expect(markup).toContain(">Apps<");
-    expect(markup).toContain(">Extras<");
-    expect(markup).toContain(">Tools<");
-    expect(markup).toContain(">Other<");
-    // Alphabetical category order with the uncategorized bucket last.
-    const extrasIndex = markup.indexOf(">Extras<");
-    const toolsIndex = markup.indexOf(">Tools<");
-    const otherIndex = markup.indexOf(">Other<");
-    expect(extrasIndex).toBeGreaterThan(-1);
-    expect(toolsIndex).toBeGreaterThan(extrasIndex);
-    expect(otherIndex).toBeGreaterThan(toolsIndex);
-  });
-
-  it("hides Apps group headers the same way as other section headers when collapsed", () => {
-    mockPluginInstallations = [
-      pluginInstallation(1, "alpha-app", "Alpha", "Tools"),
-      pluginInstallation(2, "beta-app", "Beta", "Extras"),
-    ];
-
-    const markup = renderSidebar("/", { collapsed: true });
-
-    // Group headers reuse SidebarSectionHeader, so the label slot stays in
-    // the layout (preventing shifts) but is visually hidden when collapsed.
-    expect(markup).toContain(">Tools<");
-    expect(markup).toContain(">Extras<");
-    const hiddenHeaderCount = (markup.match(/aria-hidden="true" class="[^"]*opacity-0/g) ?? [])
-      .length;
-    expect(hiddenHeaderCount).toBeGreaterThan(0);
+    const order = [">Apps<", ">Live TV<", ">AIOStreams<", ">Sports<", ">Book Lookup<"].map((text) =>
+      markup.indexOf(text),
+    );
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    for (const hidden of ["AI Assistant", "Beta", "Tools", "Video", "Books", "Other"]) {
+      expect(markup).not.toContain(`>${hidden}<`);
+    }
   });
 });
 
@@ -569,46 +536,30 @@ describe("sidebarSurfaceStyle", () => {
   });
 });
 
-describe("groupAppNavLinks", () => {
-  const link = (id: string, category?: string): AppNavLink => ({
-    id,
-    basePath: `/api/v2/plugin-content/plugins/${id}`,
-    label: id,
-    pluginId: id,
+describe("selectAppNavLinks", () => {
+  const link = (pluginId: string, category?: string): AppNavLink => ({
+    id: pluginId,
+    basePath: `/api/v2/plugin-content/plugins/${pluginId}`,
+    label: pluginId,
+    pluginId,
     category,
   });
 
-  it("returns null for an empty list", () => {
-    expect(groupAppNavLinks([])).toBeNull();
-  });
-
-  it("returns null when all links are uncategorized", () => {
-    expect(groupAppNavLinks([link("a"), link("b")])).toBeNull();
-  });
-
-  it("returns null when all links share the same first category segment", () => {
-    expect(groupAppNavLinks([link("a", "Tools/Utilities"), link("b", "Tools/Extras")])).toBeNull();
-  });
-
-  it("groups by first segment, sorts alphabetically, and puts Other last", () => {
-    const groups = groupAppNavLinks([
-      link("z", "Extras"),
-      link("a", "Tools/Utilities"),
-      link("m"),
-      link("b", "Tools"),
+  it("keeps only the chosen plugins, TV first", () => {
+    const links = selectAppNavLinks([
+      link("community.book-lookup"),
+      link("community.discord"),
+      link("community.sports-hub"),
+      link("community.aiostreams"),
+      link("someone.other-tv", "Video/LiveTV"),
+      link("tools", "Tools"),
     ]);
 
-    expect(groups).not.toBeNull();
-    expect(groups?.map((g) => g.category)).toEqual(["Extras", "Tools", "Other"]);
-    // Input order preserved within a group.
-    expect(groups?.[1]?.links.map((l) => l.id)).toEqual(["a", "b"]);
-    expect(groups?.[2]?.links.map((l) => l.id)).toEqual(["m"]);
-  });
-
-  it("treats blank or slash-only categories as uncategorized", () => {
-    const groups = groupAppNavLinks([link("a", "  "), link("b", "/Tools"), link("c", "Extras")]);
-
-    expect(groups?.map((g) => g.category)).toEqual(["Extras", "Other"]);
-    expect(groups?.[1]?.links.map((l) => l.id)).toEqual(["a", "b"]);
+    expect(links.map((l) => l.pluginId)).toEqual([
+      "someone.other-tv",
+      "community.aiostreams",
+      "community.sports-hub",
+      "community.book-lookup",
+    ]);
   });
 });

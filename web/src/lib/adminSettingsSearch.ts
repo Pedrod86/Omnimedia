@@ -52,13 +52,11 @@ export const ADMIN_SETTINGS_GROUPS: AdminSettingsSearchGroup[] = [
       {
         id: "general",
         label: "General",
-        description: "Server identity, public signups, and logging.",
+        description: "Server identity, password reset, and logging.",
         groups: ["Identity", "Access", "Logging"],
         keywords: [
           "server name",
           "login subtitle",
-          "signup",
-          "invite",
           "forgot password",
           "password reset",
           "log level",
@@ -71,7 +69,6 @@ export const ADMIN_SETTINGS_GROUPS: AdminSettingsSearchGroup[] = [
           "Server name",
           "Login subtitle",
           "Access",
-          "Public signups",
           "Self-service password reset",
           "Logging",
           "Log level",

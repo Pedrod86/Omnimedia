@@ -47,7 +47,6 @@ export type FakeRoute = FakeResponse | ((request: RecordedRequest) => FakeRespon
 const PUBLIC_OPERATIONS = new Set<string>([
   "GET /api/v2/system/setup",
   "GET /api/v2/auth/providers",
-  "GET /api/v2/auth/signup",
   "GET /api/v2/capabilities/password-reset",
   "GET /api/v2/theme/branding",
   "GET /api/v2/theme/admin-css",

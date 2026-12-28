@@ -235,7 +235,7 @@ func New(t testing.TB) *Env {
 	if err != nil {
 		t.Fatalf("scenario executor: cipher: %v", err)
 	}
-	offlineDeps := api.Dependencies{
+	offlineDeps := api.Dependencies{AllowInvitations: true,
 		Config:           cfg,
 		AppContext:       ctx,
 		DB:               deadPool,
@@ -296,7 +296,7 @@ func New(t testing.TB) *Env {
 	e.limiter = ratelimit.NewMiddleware(perKey, global, e.settings, true)
 
 	deps := func(limited bool) api.Dependencies {
-		d := api.Dependencies{
+		d := api.Dependencies{AllowInvitations: true,
 			Config:            cfg,
 			AppContext:        ctx,
 			DB:                pool,

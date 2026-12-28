@@ -31,7 +31,7 @@ func keyUsageRouter(t *testing.T, e *Env) (*httptest.Server, context.CancelFunc)
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithCancel(t.Context())
-	return httptest.NewServer(api.NewRouter(api.Dependencies{
+	return httptest.NewServer(api.NewRouter(api.Dependencies{AllowInvitations: true,
 		Config: e.config(), AppContext: ctx, DB: e.pool, SecretCipher: cipher,
 		ClientIPResolver: clientip.NewResolver(nil), NodeID: "fixture-node", PublicURL: publicURL,
 		UserStoreProvider: e.stores, PolicySystem: e.policy,

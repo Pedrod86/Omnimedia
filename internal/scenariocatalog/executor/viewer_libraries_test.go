@@ -29,7 +29,7 @@ func TestRequiredNewViewerLibraries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := httptest.NewServer(api.NewRouter(api.Dependencies{
+	server := httptest.NewServer(api.NewRouter(api.Dependencies{AllowInvitations: true,
 		Config: e.config(), AppContext: t.Context(), DB: e.pool, SecretCipher: cipher,
 		ClientIPResolver: clientip.NewResolver(nil), NodeID: "fixture-node", PublicURL: publicURL,
 		UserStoreProvider: e.stores, PolicySystem: e.policy, FolderRepo: catalog.NewFolderRepository(e.pool),

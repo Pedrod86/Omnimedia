@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import QRCode from "react-qr-code";
 import { Link, Navigate, useSearchParams } from "react-router";
-import { useQuery } from "@tanstack/react-query";
 import { sessionFromTokenPair } from "@/api/v2/account";
 import { v2, type V2Result } from "@/api/v2/request";
 import { useAuth } from "@/hooks/useAuth";
@@ -92,17 +91,6 @@ export default function Login() {
   } = useAuth();
   const [searchParams] = useSearchParams();
   const { serverName, loginSubtitle } = useServerBranding();
-  // Always refetch on mount so a cached answer from before an admin closed
-  // signups can't show the link, and show it only from that fresh result.
-  const signupStatusQuery = useQuery({
-    queryKey: ["auth", "signup-status"],
-    queryFn: () => v2("GET /api/v2/auth/signup"),
-    refetchOnMount: "always",
-  });
-  const signupOpen =
-    signupStatusQuery.isSuccess &&
-    signupStatusQuery.isFetchedAfterMount &&
-    signupStatusQuery.data.enabled;
   const { available: passwordResetAvailable } = usePasswordResetAvailable();
 
   useDocumentTitle("Sign In");
@@ -249,9 +237,6 @@ export default function Login() {
     }
   }
 
-  const signupHref = redirectTarget
-    ? `/signup?redirect=${encodeURIComponent(redirectTarget)}`
-    : "/signup";
   // Only a local password can be reset here; an external provider owns its own.
   const forgotPasswordShown =
     passwordResetAvailable && (!selectedProvider || selectedProvider === "local");
@@ -426,15 +411,6 @@ export default function Login() {
               )}
             </div>
           </div>
-
-          {signupOpen && (
-            <p className="text-muted-foreground text-center text-sm">
-              Don&apos;t have an account?{" "}
-              <Link to={signupHref} className="text-foreground underline hover:no-underline">
-                Sign up
-              </Link>
-            </p>
-          )}
         </CardContent>
       </Card>
     </main>

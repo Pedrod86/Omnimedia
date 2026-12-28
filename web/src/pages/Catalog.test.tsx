@@ -173,7 +173,6 @@ vi.mock("@/pages/AdminUserDetail", () => stubPage("Admin user detail"));
 vi.mock("@/pages/AdminTasks", () => stubPage("Admin tasks"));
 vi.mock("@/pages/AdminTaskDetail", () => stubPage("Admin task detail"));
 vi.mock("@/pages/Recommendations", () => stubPage("Recommendations"));
-vi.mock("@/pages/Signup", () => stubPage("Signup"));
 vi.mock("@/pages/SettingsLayout", () => ({
   default: () => (
     <div>

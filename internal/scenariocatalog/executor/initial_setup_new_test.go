@@ -74,7 +74,7 @@ func newInitialSetup(t *testing.T, key string) *initialSetupEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := httptest.NewServer(api.NewRouter(api.Dependencies{Config: cfg, AppContext: t.Context(), DB: pool, SecretCipher: cipher, ClientIPResolver: clientip.NewResolver(nil), NodeID: "fixture-node", PublicURL: publicURL, UserStoreProvider: pgstore.NewPostgresProvider(pool)}))
+	server := httptest.NewServer(api.NewRouter(api.Dependencies{AllowInvitations: true, Config: cfg, AppContext: t.Context(), DB: pool, SecretCipher: cipher, ClientIPResolver: clientip.NewResolver(nil), NodeID: "fixture-node", PublicURL: publicURL, UserStoreProvider: pgstore.NewPostgresProvider(pool)}))
 	t.Cleanup(server.Close)
 	e := &initialSetupEnv{pool: pool, server: server, jwt: auth.NewJWTService(cfg.Auth.JWTSecret, cfg.Auth.AccessTokenExpiry, cfg.Auth.RefreshTokenExpiry)}
 	rows, err := pool.Query(t.Context(), `SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename`)

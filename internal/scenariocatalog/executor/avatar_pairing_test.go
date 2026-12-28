@@ -52,7 +52,7 @@ func TestRequiredAvatarAcceptance(t *testing.T) {
 							if err != nil {
 								t.Fatal(err)
 							}
-							live := httptest.NewServer(api.NewRouter(api.Dependencies{Config: e.config(), AppContext: e.ctx, DB: e.pool, SecretCipher: cipher, ClientIPResolver: clientip.NewResolver(nil), NodeID: "fixture-node", PublicURL: publicURL, UserStoreProvider: e.stores, PolicySystem: e.policy, S3Private: s3client.NewClient(s3client.BucketConfig{Endpoint: objects.server.URL, Region: "test", Bucket: avatarBucket, AccessKey: "synthetic", SecretKey: "synthetic", PathStyle: true})}))
+							live := httptest.NewServer(api.NewRouter(api.Dependencies{AllowInvitations: true, Config: e.config(), AppContext: e.ctx, DB: e.pool, SecretCipher: cipher, ClientIPResolver: clientip.NewResolver(nil), NodeID: "fixture-node", PublicURL: publicURL, UserStoreProvider: e.stores, PolicySystem: e.policy, S3Private: s3client.NewClient(s3client.BucketConfig{Endpoint: objects.server.URL, Region: "test", Bucket: avatarBucket, AccessKey: "synthetic", SecretKey: "synthetic", PathStyle: true})}))
 							defer live.Close()
 							base = live.URL
 							avatarDeleteOverlay(t, e, s.ID, objects)

@@ -108,6 +108,10 @@ type ArtworkDelivery struct {
 }
 
 type Dependencies struct {
+	// AllowInvitations turns on invitation links, invite codes, and signing up
+	// with a code. Omnimedia leaves it off: admins create accounts themselves.
+	AllowInvitations bool
+
 	Config *config.Config
 	// LiveConfig returns the current hot-reloaded config. May be nil (tests,
 	// worker modes); read through CurrentConfig(), which falls back to Config.
@@ -4385,6 +4389,9 @@ func useBaseMiddleware(r chi.Router, deps Dependencies) {
 	r.Use(apimw.RequestLogger(deps.NodeID))
 	r.Use(middleware.Recoverer)
 	r.Use(apimw.Metrics)
+	if !deps.AllowInvitations {
+		r.Use(refuseInvitations)
+	}
 
 	// Compress text-like responses (JSON, SVG, …), while leaving exact bulk
 	// media routes unwrapped so their io.ReaderFrom/sendfile path survives,

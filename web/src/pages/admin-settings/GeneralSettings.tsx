@@ -1,6 +1,4 @@
 import { useMemo } from "react";
-import { Link } from "react-router";
-import { ArrowRight } from "lucide-react";
 
 import { useSettingsForm } from "@/hooks/useSettingsForm";
 import { useRestartKeys } from "@/hooks/useRestartKeys";
@@ -11,11 +9,10 @@ import { SettingField } from "./SettingField";
 import { SaveBar } from "./SaveBar";
 import { FieldGroup } from "./FieldGroup";
 
-// Identity (server name, login subtitle) used to live on the Branding tab and
-// public signups on the Invite Codes tab; both are plain server-wide switches an
-// admin looks for under General, so they save with everything else on this page.
+// Identity (server name, login subtitle) used to live on the Branding tab. They
+// are plain server-wide settings an admin looks for under General.
 const IDENTITY_KEYS = ["branding.server_name", "branding.login_subtitle"];
-const ACCESS_KEYS = ["signup.enabled", "password_reset.self_service_enabled"];
+const ACCESS_KEYS = ["password_reset.self_service_enabled"];
 const LOGGING_ADVANCED_KEYS = ["server.log_quiet"];
 const LOGGING_KEYS = ["server.log_level", ...LOGGING_ADVANCED_KEYS];
 
@@ -92,26 +89,7 @@ export default function GeneralSettings() {
           label="Access"
           restartAll={allRestart(ACCESS_KEYS)}
           dirty={anyDirty(ACCESS_KEYS)}
-          actions={
-            <Link
-              to="/admin/users?tab=invite-codes"
-              className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs font-medium transition-colors"
-            >
-              Manage invite codes
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </Link>
-          }
         >
-          <SettingField
-            label="Public signups"
-            settingKey="signup.enabled"
-            dirty={form.isDirty("signup.enabled")}
-            type="toggle"
-            description="Anyone with a valid invite code can create an account."
-            value={form.getValue("signup.enabled")}
-            onChange={(v) => form.setValue("signup.enabled", v)}
-            restartRequired={restartKeys.has("signup.enabled")}
-          />
           <SettingField
             label="Self-service password reset"
             settingKey="password_reset.self_service_enabled"

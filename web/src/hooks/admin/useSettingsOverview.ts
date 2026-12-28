@@ -322,7 +322,7 @@ function buildTiles(input: SettingsOverviewInput): OverviewTile[] {
       label: "Email",
       state: emailState,
       stateText: mailReady ? "Ready" : "Not set up",
-      detail: mailReady ? `SMTP · ${emailHost}` : "Invites and resets can't send",
+      detail: mailReady ? `SMTP · ${emailHost}` : "Password resets can't send",
       action: tileAction(emailState, "notifications"),
     },
   ];

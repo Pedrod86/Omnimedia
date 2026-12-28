@@ -127,8 +127,6 @@ const Recommendations = lazy(importRecommendations);
 const RecommendationsSection = lazy(() => import("@/pages/RecommendationsSection"));
 const LiveTV = lazy(() => import("@/pages/livetv/LiveTV"));
 const Calendar = lazy(() => import("@/pages/Calendar"));
-const Signup = lazy(() => import("@/pages/Signup"));
-const InviteClaim = lazy(() => import("@/pages/InviteClaim"));
 const PasswordReset = lazy(() => import("@/pages/PasswordReset"));
 const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
 const ChoosePassword = lazy(() => import("@/pages/ChoosePassword"));
@@ -454,8 +452,6 @@ function AppRoutes() {
       <Route path="/login/oauth-complete" element={<OAuthComplete />} />
       <Route path="/activate" element={<ActivateDevice />} />
       <Route path="/setup" element={<SetupWizard />} />
-      <Route path="/signup" element={<Signup />} />
-      <Route path="/invite/:token" element={<InviteClaim />} />
       <Route path="/reset-password/:token" element={<PasswordReset />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path={CHANGE_PASSWORD_PATH} element={<ChoosePassword />} />

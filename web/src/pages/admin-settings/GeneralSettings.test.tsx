@@ -61,32 +61,24 @@ describe("GeneralSettings", () => {
     expect(screen.queryByText(/Settings ›/)).not.toBeInTheDocument();
   });
 
-  it("manages identity, signup and logging keys on one save bar", () => {
+  it("manages identity, access and logging keys on one save bar", () => {
     renderPage();
 
     expect(useSettingsFormMock.mock.calls[0]?.[0]?.keys).toEqual([
       "server.public_url",
       "branding.server_name",
       "branding.login_subtitle",
-      "signup.enabled",
       "password_reset.self_service_enabled",
       "server.log_level",
       "server.log_quiet",
     ]);
   });
 
-  it("shows the public signup toggle in its saved state and links to invite codes", () => {
+  it("offers no public signup or invite code controls", () => {
     renderPage();
 
-    expect(screen.getByRole("switch", { name: /Public signups/i })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    // Deep-links straight to the Invite Codes tab rather than the Users tab.
-    expect(screen.getByRole("link", { name: /Manage invite codes/i })).toHaveAttribute(
-      "href",
-      "/admin/users?tab=invite-codes",
-    );
+    expect(screen.queryByText(/signup/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/invite/i)).not.toBeInTheDocument();
   });
 
   it("shows the self-service password reset toggle in its saved state", () => {
