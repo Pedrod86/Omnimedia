@@ -40,7 +40,6 @@ import { SETTING_KEYS, type SettingKey } from "@/lib/settingsContract";
 import { useWatchDetail } from "@/hooks/queries/items";
 import { catalogKeys } from "@/hooks/queries/keys";
 import { applyPlaybackProgressToCache } from "@/hooks/queries/playbackProgressCache";
-import { nextOnChannel, readChannels } from "@/lib/channels";
 import { invalidatePlaybackSurfaceQueries } from "@/hooks/queries/playbackSurfaceRefresh";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrentProfile } from "@/hooks/useCurrentProfile";
@@ -853,24 +852,23 @@ function WatchPlaybackHostContent() {
       }
 
       if (activeRequest?.channel) {
-        const next = nextOnChannel(
-          readChannels(storage.get(storage.KEYS.PROFILE_ID)).channels,
-          activeRequest.channel,
-        );
-        if (next) {
-          controller.startPlayback(
-            {
-              contentId: next.contentId,
-              channel: next.place,
-              startAt: 0,
-              returnHref: activeRequest.returnHref,
-            },
-            "automatic",
-          );
-        } else {
-          stopPlayback();
-          navigate(buildPlaybackReturnHref(activeRequest), { up: true });
-        }
+        const { channel, returnHref } = activeRequest;
+        void import("@/lib/channels")
+          .then(({ nextOnChannel, readChannels }) =>
+            nextOnChannel(readChannels(storage.get(storage.KEYS.PROFILE_ID)).channels, channel),
+          )
+          .catch(() => null)
+          .then((next) => {
+            if (next) {
+              controller.startPlayback(
+                { contentId: next.contentId, channel: next.place, startAt: 0, returnHref },
+                "automatic",
+              );
+            } else {
+              stopPlayback();
+              navigate(buildPlaybackReturnHref(activeRequest), { up: true });
+            }
+          });
         return;
       }
 

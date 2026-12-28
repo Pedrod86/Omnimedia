@@ -14,6 +14,8 @@ type Change = (contentId: string, title: string, hidden: boolean) => void;
 
 let ids: ReadonlySet<string> = new Set();
 let change: Change | null = null;
+/** Asked for before NotInterestedSync had loaded; carried out when it has. */
+let waiting: Parameters<Change>[] = [];
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -38,10 +40,35 @@ export function useHiddenTitles(): ReadonlySet<string> {
 /** Set by NotInterestedSync while it is mounted. */
 export function setHiddenTitleHandler(handler: Change | null) {
   change = handler;
+  if (!handler) return;
+  const due = waiting;
+  waiting = [];
+  due.forEach((args) => handler(...args));
 }
 
 export function changeHiddenTitle(contentId: string, title: string, hidden: boolean) {
-  change?.(contentId, title, hidden);
+  if (change) change(contentId, title, hidden);
+  else waiting.push([contentId, title, hidden]);
+}
+
+const savedKey = (profileId: string) => `omnimedia.notInterested.${profileId}`;
+
+/** The profile's last known list, so a hidden title doesn't flash up while the page opens. */
+export function readSavedHiddenTitles(profileId: string): string[] {
+  try {
+    const saved: unknown = JSON.parse(window.localStorage.getItem(savedKey(profileId)) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveHiddenTitles(profileId: string) {
+  try {
+    window.localStorage.setItem(savedKey(profileId), JSON.stringify([...ids]));
+  } catch {
+    // Only a head start for the next visit.
+  }
 }
 
 /** `items` without hidden titles or a hidden series' episodes. */

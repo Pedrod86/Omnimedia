@@ -42,7 +42,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { RealtimeEventsProvider } from "@/components/RealtimeEventsProvider";
 import { useEventChannel } from "@/components/realtimeEventsContext";
 import { useSettingValuesRealtime } from "@/hooks/queries/settingValues";
-import NotInterestedSync from "@/components/NotInterestedSync";
+import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
+import { readSavedHiddenTitles, setHiddenTitles } from "@/lib/notInterested";
 import Layout from "@/components/Layout";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
@@ -439,10 +440,35 @@ function ReactiveAppRoutes() {
   return <AppRoutes />;
 }
 
+// Loaded and asked for once the first page is up, so it never slows the launch.
+const NotInterestedSync = lazy(() => import("@/components/NotInterestedSync"));
+const NOT_INTERESTED_DELAY_MS = 2_000;
+
+function DeferredNotInterestedSync() {
+  const { profile } = useCurrentProfile();
+  const profileId = profile?.id;
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setHiddenTitles(new Set(profileId ? readSavedHiddenTitles(profileId) : []));
+  }, [profileId]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), NOT_INTERESTED_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+  if (!ready || !profileId) return null;
+  return (
+    <LocalErrorBoundary fallback={null}>
+      <Suspense fallback={null}>
+        <NotInterestedSync key={profileId} />
+      </Suspense>
+    </LocalErrorBoundary>
+  );
+}
+
 function UICustomizedLayout({ children }: { children: ReactNode }) {
   return (
     <UICustomizationProvider>
-      <NotInterestedSync />
+      <DeferredNotInterestedSync />
       <Layout>{children}</Layout>
     </UICustomizationProvider>
   );

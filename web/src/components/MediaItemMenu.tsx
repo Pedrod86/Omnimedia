@@ -41,8 +41,6 @@ import { useToggleFavorite } from "@/hooks/queries/favorites";
 import { useToggleWatchlist } from "@/hooks/queries/watchlist";
 import { getWatchedActionLabel } from "@/pages/ItemDetail/watchedState";
 import { LocalErrorBoundary } from "@/components/LocalErrorBoundary";
-import MangaFilesDialog from "@/components/MangaFilesDialog";
-import RefreshMetadataDialog from "@/components/RefreshMetadataDialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -92,6 +90,8 @@ const importMatchItemDialog = () => import("@/components/MatchItemDialog");
 const EditMetadataDialog = lazy(importEditMetadataDialog);
 const MatchItemDialog = lazy(importMatchItemDialog);
 const AddToCollectionDialog = lazy(() => import("@/components/AddToCollectionDialog"));
+const MangaFilesDialog = lazy(() => import("@/components/MangaFilesDialog"));
+const RefreshMetadataDialog = lazy(() => import("@/components/RefreshMetadataDialog"));
 
 function prefetchMetadataDialogs() {
   // Nothing to report here: the dialog host imports them again when it
@@ -1204,12 +1204,14 @@ export default function MediaItemMenu({
         />
       )}
       {refreshDialogMounted && (
-        <RefreshMetadataDialog
-          open={refreshDialogOpen}
-          onOpenChange={setRefreshDialogOpen}
-          onConfirm={handleRefreshConfirm}
-          isPending={refreshMetadataMutation.isPending}
-        />
+        <Suspense fallback={null}>
+          <RefreshMetadataDialog
+            open={refreshDialogOpen}
+            onOpenChange={setRefreshDialogOpen}
+            onConfirm={handleRefreshConfirm}
+            isPending={refreshMetadataMutation.isPending}
+          />
+        </Suspense>
       )}
       {metadataAction && (
         <MetadataActionDialogHost
@@ -1230,11 +1232,13 @@ export default function MediaItemMenu({
         </Suspense>
       )}
       {mediaType === "manga" && filesDialogMounted && (
-        <MangaFilesDialog
-          contentId={contentId}
-          open={filesDialogOpen}
-          onOpenChange={setFilesDialogOpen}
-        />
+        <Suspense fallback={null}>
+          <MangaFilesDialog
+            contentId={contentId}
+            open={filesDialogOpen}
+            onOpenChange={setFilesDialogOpen}
+          />
+        </Suspense>
       )}
     </>
   );

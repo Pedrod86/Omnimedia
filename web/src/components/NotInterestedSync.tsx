@@ -9,6 +9,7 @@ import { useCurrentProfile } from "@/hooks/useCurrentProfile";
 import {
   getHiddenTitles,
   NOT_INTERESTED_FOLDER,
+  saveHiddenTitles,
   setHiddenTitleHandler,
   setHiddenTitles,
 } from "@/lib/notInterested";
@@ -52,10 +53,9 @@ export default function NotInterestedSync() {
   useEffect(() => {
     if (collections && !folderId) setHiddenTitles(new Set());
     else if (data) setHiddenTitles(new Set(data));
-  }, [collections, data, folderId]);
-
-  // Another profile's list must not hide this one's titles.
-  useEffect(() => () => setHiddenTitles(new Set()), [profileId]);
+    else return;
+    if (profileId) saveHiddenTitles(profileId);
+  }, [collections, data, folderId, profileId]);
 
   useEffect(() => {
     setHiddenTitleHandler((contentId, title, hidden) => {
@@ -63,6 +63,7 @@ export default function NotInterestedSync() {
       if (hidden) next.add(contentId);
       else next.delete(contentId);
       setHiddenTitles(next);
+      if (profileId) saveHiddenTitles(profileId);
       void (async () => {
         try {
           if (hidden) {
@@ -93,6 +94,7 @@ export default function NotInterestedSync() {
           if (hidden) undo.delete(contentId);
           else undo.add(contentId);
           setHiddenTitles(undo);
+          if (profileId) saveHiddenTitles(profileId);
           toast.error("Couldn't save that. Try again.");
           return;
         }
@@ -101,7 +103,7 @@ export default function NotInterestedSync() {
       })();
     });
     return () => setHiddenTitleHandler(null);
-  }, [folderId, queryClient]);
+  }, [folderId, profileId, queryClient]);
 
   return null;
 }
