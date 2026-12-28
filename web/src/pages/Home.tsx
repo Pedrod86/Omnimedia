@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { HomeSectionItemsResponse, ResolvedSection, ResolvedSectionLayout } from "@/api/types";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { HERO_BANNER_SIZE } from "@/lib/design-system";
+import { useHiddenTitles, withoutHidden } from "@/lib/notInterested";
 import { sectionKeys } from "@/hooks/queries/keys";
 import {
   fetchHomeSectionItems,
@@ -208,9 +209,19 @@ export default function Home() {
     });
   }, [completedIds, inFlightIds, layout, queryClient]);
 
+  const hiddenTitles = useHiddenTitles();
+  const shownSections = useMemo(() => {
+    if (hiddenTitles.size === 0) return loadedSections;
+    return new Map(
+      [...loadedSections].map(([id, section]) => [
+        id,
+        { ...section, items: withoutHidden(section.items, hiddenTitles) },
+      ]),
+    );
+  }, [hiddenTitles, loadedSections]);
   const viewModel = buildHomeSectionViewModel({
     layout,
-    loadedSections,
+    loadedSections: shownSections,
     failedIds,
   });
 

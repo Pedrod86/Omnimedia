@@ -280,6 +280,7 @@ export function usePlaybackSession(
   initialSubtitleTrackIndexByFileId?: Record<number, number>,
   initialBitmapSubtitleTrackIndexByFileId?: Record<number, number>,
   allowAlternateVersions = true,
+  savesProgress = true,
 ): UsePlaybackSessionResult {
   const config = usePlayerConfig();
   const probe = useCodecDetection();
@@ -549,7 +550,8 @@ export function usePlaybackSession(
         qualityPreference: qualityRef.current,
         allowAlternateVersions,
         position,
-        forceStartPosition,
+        forceStartPosition: forceStartPosition || !savesProgress,
+        progressPersistence: savesProgress ? undefined : "client",
         explicitAudioTrackIndex,
         subtitleTrackIndex,
         metered: detectMeteredV3(),
@@ -568,6 +570,7 @@ export function usePlaybackSession(
       config,
       explicitAudioTrackIndex,
       maxBitrateKbps,
+      savesProgress,
     ],
   );
 

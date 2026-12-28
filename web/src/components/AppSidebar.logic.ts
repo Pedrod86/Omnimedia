@@ -68,13 +68,14 @@ export interface AppNavLink {
 }
 
 /**
- * Plugins Omnimedia lists under Apps, in this order. Every other plugin keeps
+ * Plugins Omnimedia lists under Tools, in this order. Every other plugin keeps
  * working on the server but has no entry here. TV plugins are matched by their
  * category, so any Live TV plugin is included.
  */
 const APP_PLUGIN_ORDER = [
   "silo.livetv",
   "community.xtream-iptv",
+  "community.ai-assistant",
   "community.aiostreams",
   "community.sports-hub",
   "community.book-lookup",
@@ -88,7 +89,7 @@ function appPluginRank(link: AppNavLink): number {
   return link.category?.trim().toLowerCase() === TV_PLUGIN_CATEGORY ? 0 : -1;
 }
 
-/** The plugins shown under Apps, as one flat list with no category folders. */
+/** The plugins shown under Tools, as one flat list with no category folders. */
 export function selectAppNavLinks(links: AppNavLink[]): AppNavLink[] {
   return links
     .filter((link) => appPluginRank(link) >= 0)

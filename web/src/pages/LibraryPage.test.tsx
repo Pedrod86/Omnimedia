@@ -99,6 +99,10 @@ vi.mock("./LibraryBrowse", () => ({
   default: () => <div>Library browse</div>,
 }));
 
+vi.mock("./LibrarySaved", () => ({
+  default: ({ source }: { source: string }) => <div>Saved {source}</div>,
+}));
+
 vi.mock("./LibraryCollections", () => ({
   default: () => <div>Library collections</div>,
 }));

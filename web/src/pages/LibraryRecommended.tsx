@@ -13,6 +13,7 @@ import NowListeningHero from "@/components/NowListeningHero";
 import SectionRow from "@/components/SectionRow";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HERO_BANNER_SIZE_TALL } from "@/lib/design-system";
+import { useHiddenTitles, withoutHidden } from "@/lib/notInterested";
 import { sectionKeys } from "@/hooks/queries/keys";
 import { planNextHomeSectionBatch } from "./homeSectionQueue";
 import { buildHomeSectionViewModel, type HomeSectionSlot } from "./homeSectionState";
@@ -160,9 +161,19 @@ export default function LibraryRecommended({
     });
   }, [completedIds, inFlightIds, layout, libraryId, queryClient]);
 
+  const hiddenTitles = useHiddenTitles();
+  const shownSections = useMemo(() => {
+    if (hiddenTitles.size === 0) return loadedSections;
+    return new Map(
+      [...loadedSections].map(([id, section]) => [
+        id,
+        { ...section, items: withoutHidden(section.items, hiddenTitles) },
+      ]),
+    );
+  }, [hiddenTitles, loadedSections]);
   const viewModel = buildHomeSectionViewModel({
     layout,
-    loadedSections,
+    loadedSections: shownSections,
     failedIds,
   });
 

@@ -42,6 +42,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { RealtimeEventsProvider } from "@/components/RealtimeEventsProvider";
 import { useEventChannel } from "@/components/realtimeEventsContext";
 import { useSettingValuesRealtime } from "@/hooks/queries/settingValues";
+import NotInterestedSync from "@/components/NotInterestedSync";
 import Layout from "@/components/Layout";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
@@ -83,6 +84,7 @@ const ActivateDevice = lazy(() => import("@/pages/ActivateDevice"));
 const SetupWizard = lazy(() => import("@/pages/SetupWizard"));
 const Profiles = lazy(() => import("@/pages/Profiles"));
 const Catalog = lazy(importCatalog);
+const ChannelsPage = lazy(() => import("@/pages/channels/ChannelsPage"));
 const LibraryPage = lazy(importLibraryPage);
 const ItemDetail = lazy(importItemDetail);
 const EbookReader = lazy(() => import("@/pages/EbookReader"));
@@ -440,6 +442,7 @@ function ReactiveAppRoutes() {
 function UICustomizedLayout({ children }: { children: ReactNode }) {
   return (
     <UICustomizationProvider>
+      <NotInterestedSync />
       <Layout>{children}</Layout>
     </UICustomizationProvider>
   );
@@ -616,6 +619,7 @@ function AppRoutes() {
                           <Route path="/item/:id" element={<ItemDetail />} />
                           <Route path="/person/:id" element={<PersonDetail />} />
                           <Route path="/live-tv" element={<LiveTV />} />
+                          <Route path="/channels" element={<ChannelsPage />} />
                           <Route path="/rooms" element={<WatchPartyHub />} />
                           <Route path="/rooms/:roomId" element={<WatchTogetherRoomPage />} />
                           <Route

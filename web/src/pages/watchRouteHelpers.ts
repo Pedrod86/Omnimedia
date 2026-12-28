@@ -25,6 +25,10 @@ export interface WatchRouteRequest {
   prePlaySubtitleMode?: "auto" | "off" | "explicit";
   prePlaySubtitleSelection?: PrePlaySubtitleSelection | null;
   returnHref?: string;
+  /** My Channels: the place in the channel this plays from ("<id>:<index>"). Saves no progress. */
+  channel?: string;
+  /** My Channels: where to start, in seconds. */
+  startAt?: number;
   requestKey: string;
 }
 
@@ -39,6 +43,8 @@ export interface WatchPlaybackStartInput {
   prePlaySubtitleMode?: "auto" | "off" | "explicit";
   prePlaySubtitleSelection?: PrePlaySubtitleSelection | null;
   returnHref?: string;
+  channel?: string;
+  startAt?: number;
 }
 
 function parseOptionalInt(value: string | null): number | undefined {
@@ -58,6 +64,8 @@ function buildWatchRouteRequestKey(
   audioTrackIndex: number | undefined,
   prePlaySubtitleMode: "auto" | "off" | "explicit" | undefined,
   prePlaySubtitleSelection: PrePlaySubtitleSelection | null | undefined,
+  channel: string | undefined,
+  startAt: number | undefined,
 ): string {
   return JSON.stringify([
     contentId,
@@ -69,6 +77,7 @@ function buildWatchRouteRequestKey(
     audioTrackIndex ?? null,
     prePlaySubtitleMode ?? null,
     prePlaySubtitleSelection ?? null,
+    ...(channel ? [channel, startAt ?? 0] : []),
   ]);
 }
 
@@ -83,6 +92,8 @@ export function createWatchRouteRequest({
   prePlaySubtitleMode,
   prePlaySubtitleSelection,
   returnHref,
+  channel,
+  startAt,
 }: WatchPlaybackStartInput): WatchRouteRequest {
   return {
     contentId,
@@ -95,6 +106,7 @@ export function createWatchRouteRequest({
     prePlaySubtitleMode,
     prePlaySubtitleSelection,
     returnHref,
+    ...(channel ? { channel, startAt: startAt ?? 0 } : {}),
     requestKey: buildWatchRouteRequestKey(
       contentId,
       fileId,
@@ -105,6 +117,8 @@ export function createWatchRouteRequest({
       audioTrackIndex,
       prePlaySubtitleMode,
       prePlaySubtitleSelection,
+      channel,
+      startAt,
     ),
   };
 }
@@ -120,6 +134,8 @@ export function buildWatchRouteRequest(
     roomId: searchParams.get("room_id") ?? undefined,
     roomToken: searchParams.get("room_token") ?? undefined,
     restart: searchParams.get("restart") === "1",
+    channel: searchParams.get("channel") ?? undefined,
+    startAt: parseOptionalInt(searchParams.get("at")),
   });
 }
 
@@ -134,6 +150,10 @@ export function buildWatchHref(request: WatchRouteRequest): string {
   if (request.roomId) searchParams.set("room_id", request.roomId);
   if (request.roomToken) searchParams.set("room_token", request.roomToken);
   if (request.restart) searchParams.set("restart", "1");
+  if (request.channel) {
+    searchParams.set("channel", request.channel);
+    searchParams.set("at", String(request.startAt ?? 0));
+  }
   const query = searchParams.toString();
 
   return `/watch/${request.contentId}${query ? `?${query}` : ""}`;
@@ -361,7 +381,11 @@ export function buildWatchPageProps({
   const autoPlayNextPreview = currentProfile?.auto_play_next_preview ?? false;
   // Watched items store position 0, so any nonzero position is a live resume
   // point — including a rewatch in flight (played stays true).
-  const initialPosition = request.restart ? 0 : (item.user_data?.position_seconds ?? 0);
+  const initialPosition = request.channel
+    ? (request.startAt ?? 0)
+    : request.restart
+      ? 0
+      : (item.user_data?.position_seconds ?? 0);
 
   const resumeHints: ResumeHints | undefined =
     item.user_data?.last_file_id != null ||
@@ -398,7 +422,8 @@ export function buildWatchPageProps({
     playbackVariants: item.playback_variants ?? [],
     subtitles,
     initialPosition,
-    forceInitialPosition: request.restart,
+    forceInitialPosition: request.restart || Boolean(request.channel),
+    savesProgress: !request.channel,
     qualityPreference,
     explicitAudioTrackIndex: request.audioTrackIndex ?? null,
     initialSubtitleTrackIndexByFileId: initialSubtitleTrackIndexes.start,
@@ -415,15 +440,17 @@ export function buildWatchPageProps({
     preview,
     autoSkipRecap,
     autoPlayNextPreview,
-    seriesContext: item.series_id
-      ? {
-          seriesId: item.series_id,
-          seriesTitle: item.series_title,
-          currentSeason: item.season_number ?? 0,
-          currentEpisode: item.episode_number ?? 0,
-          episodes: seriesEpisodes ?? [],
-        }
-      : undefined,
+    // A channel, not the series, decides what plays next.
+    seriesContext:
+      item.series_id && !request.channel
+        ? {
+            seriesId: item.series_id,
+            seriesTitle: item.series_title,
+            currentSeason: item.season_number ?? 0,
+            currentEpisode: item.episode_number ?? 0,
+            episodes: seriesEpisodes ?? [],
+          }
+        : undefined,
     resumeHints,
     watchTogetherRoomId: request.roomId ?? null,
     watchTogetherRoomToken: request.roomToken ?? null,

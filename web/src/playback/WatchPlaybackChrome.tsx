@@ -40,6 +40,7 @@ import { SETTING_KEYS, type SettingKey } from "@/lib/settingsContract";
 import { useWatchDetail } from "@/hooks/queries/items";
 import { catalogKeys } from "@/hooks/queries/keys";
 import { applyPlaybackProgressToCache } from "@/hooks/queries/playbackProgressCache";
+import { nextOnChannel, readChannels } from "@/lib/channels";
 import { invalidatePlaybackSurfaceQueries } from "@/hooks/queries/playbackSurfaceRefresh";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrentProfile } from "@/hooks/useCurrentProfile";
@@ -165,7 +166,7 @@ function findNextPlaybackPartFileId(
 }
 
 function buildPlaybackReturnHref(request: WatchRouteRequest): string {
-  return request.returnHref ?? buildWatchItemHref(request);
+  return request.returnHref ?? (request.channel ? "/channels" : buildWatchItemHref(request));
 }
 
 /**
@@ -687,7 +688,7 @@ function WatchPlaybackHostContent() {
   const applyExitStateToCache = useCallback(
     (exitState?: PlaybackExitState) => {
       const contentId = activeItem?.content_id ?? activeRequest?.contentId;
-      if (!contentId || !exitState || exitState.positionSeconds <= 0) {
+      if (!contentId || !exitState || exitState.positionSeconds <= 0 || activeRequest?.channel) {
         return;
       }
 
@@ -830,8 +831,9 @@ function WatchPlaybackHostContent() {
   }, [state.mode]);
   const seriesIdRef = useRef(activeItem?.series_id);
   useEffect(() => {
-    seriesIdRef.current = activeItem?.series_id;
-  }, [activeItem?.series_id]);
+    // A channel rolls straight on, so it never opens the series post-roll.
+    seriesIdRef.current = activeRequest?.channel ? undefined : activeItem?.series_id;
+  }, [activeItem?.series_id, activeRequest?.channel]);
 
   // Reset post-roll tracking when the playback session changes.
   useEffect(() => {
@@ -847,6 +849,28 @@ function WatchPlaybackHostContent() {
         stopPlayback();
         const roomReturn = buildRoomReturnNavigation(activeRequest);
         navigate(roomReturn.href, { up: true, replace: true, state: roomReturn.state });
+        return;
+      }
+
+      if (activeRequest?.channel) {
+        const next = nextOnChannel(
+          readChannels(storage.get(storage.KEYS.PROFILE_ID)).channels,
+          activeRequest.channel,
+        );
+        if (next) {
+          controller.startPlayback(
+            {
+              contentId: next.contentId,
+              channel: next.place,
+              startAt: 0,
+              returnHref: activeRequest.returnHref,
+            },
+            "automatic",
+          );
+        } else {
+          stopPlayback();
+          navigate(buildPlaybackReturnHref(activeRequest), { up: true });
+        }
         return;
       }
 

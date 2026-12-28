@@ -9,6 +9,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import LibraryRecommended from "./LibraryRecommended";
 import LibraryBrowse from "./LibraryBrowse";
 import LibraryCollections from "./LibraryCollections";
+import LibrarySaved from "./LibrarySaved";
 import {
   libraryPageStateWriteRetryDelay,
   useLibraryPageStatePreference,
@@ -16,6 +17,7 @@ import {
 import {
   applySavedLibraryPageSearchParams,
   hasLibraryPageSearchParams,
+  hasSavedTabs,
   parseLibraryPageState,
   serializeLibraryPageSearchParams,
   updateLibraryPageSearchParams,
@@ -362,7 +364,12 @@ export default function LibraryPage() {
       searchParams,
       {
         activeTab:
-          value === "library" ? "library" : value === "collections" ? "collections" : "recommended",
+          value === "library" ||
+          value === "collections" ||
+          value === "watchlist" ||
+          value === "favorites"
+            ? value
+            : "recommended",
         browseType,
         queryDefinition,
       },
@@ -461,6 +468,14 @@ export default function LibraryPage() {
             <LibraryCollections libraryId={id} />
           </div>
         </TabsContent>
+        {hasSavedTabs(libraryType) &&
+          (["watchlist", "favorites"] as const).map((source) => (
+            <TabsContent key={source} value={source} className="mt-0">
+              <div className="px-4 py-4 sm:px-6 sm:py-6 lg:px-10 xl:px-12">
+                <LibrarySaved source={source} libraryType={libraryType} />
+              </div>
+            </TabsContent>
+          ))}
       </Tabs>
     </div>
   );

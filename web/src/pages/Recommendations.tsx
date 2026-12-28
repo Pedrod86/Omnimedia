@@ -2,6 +2,7 @@ import { useDiscover, useTasteProfile } from "@/hooks/queries/recommendations";
 import type { DiscoverRow } from "@/api/v2/recommendations";
 import MediaCarousel from "@/components/MediaCarousel";
 import SectionItemCard from "@/components/SectionItemCard";
+import { useHiddenTitles, withoutHidden } from "@/lib/notInterested";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useOverlayPrefs } from "@/hooks/useOverlayPrefs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -156,7 +157,10 @@ export default function Recommendations() {
   const { cardPresentation } = useUICustomization();
   const posterWidthClasses = carouselCardWidthClasses(cardPresentation.poster_size);
 
-  const rows = data?.rows ?? [];
+  const hiddenTitles = useHiddenTitles();
+  const rows = (data?.rows ?? [])
+    .map((row) => ({ ...row, items: withoutHidden(row.items, hiddenTitles) }))
+    .filter((row) => row.items.length > 0);
 
   return (
     <div className="space-y-2 pb-10">

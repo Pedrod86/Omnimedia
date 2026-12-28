@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { FolderPlus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NOT_INTERESTED_FOLDER } from "@/lib/notInterested";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +11,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useCollections, useAddItemToCollection } from "@/hooks/queries/collections";
+import {
+  useAddItemToCollection,
+  useCollections,
+  useCreateCollection,
+} from "@/hooks/queries/collections";
 import { useUserLibraries } from "@/hooks/queries/libraries";
 import { useQueries } from "@tanstack/react-query";
 import {
@@ -50,7 +56,9 @@ export default function AddToCollectionDialog({
   const { data: userCollections, isLoading: userLoading } = useCollections();
   const { data: libraries } = useUserLibraries();
   const addItem = useAddItemToCollection();
+  const createCollection = useCreateCollection();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [newName, setNewName] = useState("");
 
   // Admins fetch each library's collections so we can offer adding to admin
   // manual collections too. Non-admins skip these queries entirely.
@@ -65,7 +73,7 @@ export default function AddToCollectionDialog({
   const picks = useMemo<CollectionPick[]>(() => {
     const out: CollectionPick[] = [];
     for (const c of userCollections ?? []) {
-      if (c.collection_type === "manual") {
+      if (c.collection_type === "manual" && c.name !== NOT_INTERESTED_FOLDER) {
         out.push({ id: c.id, title: c.name, source: "user", group: "My Collections" });
       }
     }
@@ -110,15 +118,37 @@ export default function AddToCollectionDialog({
     );
   }
 
+  const isSaving = addItem.isPending || createCollection.isPending;
+
+  // Makes a folder and puts the title straight in it.
+  async function handleCreate() {
+    const name = newName.trim();
+    if (!name || isSaving) return;
+    const existing = picks.find(
+      (p) => p.source === "user" && p.title.toLowerCase() === name.toLowerCase(),
+    );
+    try {
+      const id =
+        existing?.id ??
+        (await createCollection.mutateAsync({ body: { name, collection_type: "manual" } }))
+          .collection.id;
+      await addItem.mutateAsync({ collectionId: id, mediaItemId, source: "user" });
+      setNewName("");
+      onOpenChange(false);
+    } catch {
+      // The mutations show their own errors.
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add to Collection</DialogTitle>
+          <DialogTitle>Add to Folder</DialogTitle>
           <DialogDescription>
             {itemTitle
-              ? `Pick a manual collection to add "${itemTitle}" to.`
-              : "Pick a manual collection."}
+              ? `Pick a folder for "${itemTitle}", or make a new one.`
+              : "Pick a folder, or make a new one."}
           </DialogDescription>
         </DialogHeader>
 
@@ -130,8 +160,7 @@ export default function AddToCollectionDialog({
             </div>
           ) : groups.length === 0 ? (
             <div className="text-muted-foreground px-4 py-10 text-center text-sm">
-              You don&apos;t have any manual collections yet. Create one in{" "}
-              <span className="text-foreground">Collections</span> first.
+              No folders yet. Name your first one below, like Christmas movies.
             </div>
           ) : (
             <ul className="divide-border divide-y">
@@ -167,6 +196,25 @@ export default function AddToCollectionDialog({
             </ul>
           )}
         </div>
+
+        <form
+          className="flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleCreate();
+          }}
+        >
+          <Input
+            value={newName}
+            onChange={(event) => setNewName(event.target.value)}
+            placeholder="New folder, like Christmas movies"
+            aria-label="New folder name"
+            maxLength={100}
+          />
+          <Button type="submit" variant="outline" disabled={!newName.trim() || isSaving}>
+            Create
+          </Button>
+        </form>
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={addItem.isPending}>

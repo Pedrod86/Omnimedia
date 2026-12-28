@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
-import { isAudiobookLibraryType } from "@/pages/libraryPageSearchParams";
-
-type LibraryTab = "recommended" | "library" | "collections";
+import {
+  hasSavedTabs,
+  isAudiobookLibraryType,
+  type LibraryPageTab as LibraryTab,
+} from "@/pages/libraryPageSearchParams";
 
 interface LibraryHeaderProps {
   libraryName: string;
@@ -18,11 +20,14 @@ interface LibraryHeaderProps {
 }
 
 const DEFAULT_TABS: readonly LibraryTab[] = ["recommended", "library", "collections"];
+const SAVED_TABS: readonly LibraryTab[] = [...DEFAULT_TABS, "watchlist", "favorites"];
 
 const TAB_LABELS: Record<LibraryTab, string> = {
   recommended: "Recommended",
   library: "Library",
   collections: "Collections",
+  watchlist: "Watchlist",
+  favorites: "Favorites",
 };
 
 // Audiobook libraries open on a resume-first deck rather than a discovery
@@ -39,7 +44,7 @@ export default function LibraryHeader({
   libraryName,
   libraryType = "",
   overlay = false,
-  availableTabs = DEFAULT_TABS,
+  availableTabs = hasSavedTabs(libraryType) ? SAVED_TABS : DEFAULT_TABS,
 }: LibraryHeaderProps) {
   const tabLabels = isAudiobookLibraryType(libraryType) ? AUDIOBOOK_TAB_LABELS : TAB_LABELS;
   const [pastThreshold, setPastThreshold] = useState(false);

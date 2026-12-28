@@ -59,6 +59,7 @@ import {
   Settings,
   Sparkles,
   CalendarDays,
+  MonitorPlay,
   Home,
   UsersRound,
   ChevronDown,
@@ -453,6 +454,23 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
           </ViewTransitionLink>
         </li>
       )}
+      <li>
+        <ViewTransitionLink
+          to="/channels"
+          onClick={onNavigate}
+          className={navLinkClass("/channels")}
+          aria-current={isActive("/channels") ? "page" : undefined}
+        >
+          {isActive("/channels") && (
+            <span
+              className="absolute top-1/2 left-0 h-[18px] w-[3px] -translate-y-1/2 rounded-r-sm"
+              style={{ background: "var(--primary)" }}
+            />
+          )}
+          <MonitorPlay className="h-[18px] w-[18px] shrink-0" />
+          <SidebarLabel show={showLabels}>My Channels</SidebarLabel>
+        </ViewTransitionLink>
+      </li>
       {links.map((link) => (
         <li key={link.id}>
           <a
@@ -953,13 +971,11 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
             </ul>
           </div>
 
-          {/* Apps: Live TV and the plugins chosen in selectAppNavLinks. */}
-          {(showLiveTVNav || pluginNavLinks.length > 0) && (
-            <div className="sidebar-apps">
-              <SidebarSectionHeader show={showLabels}>Apps</SidebarSectionHeader>
-              {renderAppNavList(pluginNavLinks)}
-            </div>
-          )}
+          {/* Tools: Live TV, My Channels and the plugins chosen in selectAppNavLinks. */}
+          <div className="sidebar-apps">
+            <SidebarSectionHeader show={showLabels}>Tools</SidebarSectionHeader>
+            {renderAppNavList(pluginNavLinks)}
+          </div>
         </nav>
 
         {/* Footer */}
@@ -973,6 +989,19 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
             >
               <Shield className="h-[18px] w-[18px] shrink-0" />
               <SidebarLabel show={showLabels}>Admin</SidebarLabel>
+            </Link>
+          )}
+
+          {/* An account's main profile sees what its own profiles are watching. */}
+          {!showAdminNav && profile?.is_primary && (
+            <Link
+              to="/settings/profiles"
+              onClick={onNavigate}
+              className={navLinkClass("/settings/profiles")}
+              aria-current={isActive("/settings/profiles") ? "page" : undefined}
+            >
+              <UsersRound className="h-[18px] w-[18px] shrink-0" />
+              <SidebarLabel show={showLabels}>My Profiles</SidebarLabel>
             </Link>
           )}
 

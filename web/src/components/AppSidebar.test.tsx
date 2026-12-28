@@ -422,7 +422,7 @@ describe("AppSidebar", () => {
     }
   });
 
-  it("lists only the chosen apps, flat under one Apps header", () => {
+  it("lists only the chosen apps, flat under one Tools header", () => {
     mockLiveTV = { has_channels: true, restricted: false };
     mockPluginInstallations = [
       pluginInstallation(1, "community.book-lookup", "Book Lookup", "Books"),
@@ -435,12 +435,17 @@ describe("AppSidebar", () => {
     const markup = renderSidebar("/");
     mockLiveTV = undefined;
 
-    const order = [">Apps<", ">Live TV<", ">AIOStreams<", ">Sports<", ">Book Lookup<"].map((text) =>
-      markup.indexOf(text),
-    );
+    const order = [
+      ">Tools<",
+      ">Live TV<",
+      ">AI Assistant<",
+      ">AIOStreams<",
+      ">Sports<",
+      ">Book Lookup<",
+    ].map((text) => markup.indexOf(text));
     expect(order.every((index) => index >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    for (const hidden of ["AI Assistant", "Beta", "Tools", "Video", "Books", "Other"]) {
+    for (const hidden of ["Apps", "Beta", "Video", "Books", "Other"]) {
       expect(markup).not.toContain(`>${hidden}<`);
     }
   });

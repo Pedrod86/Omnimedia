@@ -11,7 +11,12 @@ import {
   type QuerySortRelevanceScope,
 } from "@/lib/querySortOptions";
 
-export type LibraryPageTab = "recommended" | "library" | "collections";
+export type LibraryPageTab = "recommended" | "library" | "collections" | "watchlist" | "favorites";
+
+/** Movie and TV libraries have Watchlist and Favorites tabs for their own kind of title. */
+export function hasSavedTabs(libraryType: string): boolean {
+  return ["movie", "movies", "series"].includes(libraryType);
+}
 // "series" | "episode" are the series-library browse modes; "books" |
 // "series" | "authors" | "narrators" are the audiobook-library browse axes
 // ("series" is shared — its meaning follows the library type).
@@ -282,12 +287,13 @@ export function parseLibraryPageState(
   searchParams: URLSearchParams,
   libraryType: string,
 ): LibraryPageState {
+  const tab = searchParams.get("tab");
   const activeTab: LibraryPageTab =
-    searchParams.get("tab") === "library"
-      ? "library"
-      : searchParams.get("tab") === "collections"
-        ? "collections"
-        : "recommended";
+    tab === "library" ||
+    tab === "collections" ||
+    ((tab === "watchlist" || tab === "favorites") && hasSavedTabs(libraryType))
+      ? tab
+      : "recommended";
 
   const browseType =
     libraryType === "series"

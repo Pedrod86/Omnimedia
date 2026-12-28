@@ -310,6 +310,16 @@ export default function ContinueWatchingCard(props: ContinueWatchingCardProps) {
           mediaType={
             "sectionItem" in props && props.sectionItem ? props.sectionItem.type : props.detail.type
           }
+          seriesId={
+            "sectionItem" in props && props.sectionItem
+              ? props.sectionItem.series_id
+              : props.detail.series_id
+          }
+          seriesTitle={
+            "sectionItem" in props && props.sectionItem
+              ? props.sectionItem.series_title
+              : props.detail.series_title
+          }
           libraryId={props.libraryId}
           userState={
             "sectionItem" in props && props.sectionItem

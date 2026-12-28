@@ -264,6 +264,8 @@ export interface WatchPageProps {
   subtitles: PlayerSubtitleInfo[];
   initialPosition?: number;
   forceInitialPosition?: boolean;
+  /** False for My Channels, which leave Continue Watching and history alone. */
+  savesProgress?: boolean;
   qualityPreference?: string | null;
   /** Bandwidth cap in kbps from playback.max_bitrate_kbps; null/undefined is uncapped. */
   maxBitrateKbps?: number | null;

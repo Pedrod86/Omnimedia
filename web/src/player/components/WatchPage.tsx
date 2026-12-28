@@ -155,6 +155,7 @@ function WatchPagePlayer({
   subtitles,
   initialPosition,
   forceInitialPosition,
+  savesProgress = true,
   qualityPreference,
   maxBitrateKbps,
   explicitAudioTrackIndex,
@@ -218,6 +219,7 @@ function WatchPagePlayer({
     initialSubtitleTrackIndexByFileId,
     initialBitmapSubtitleTrackIndexByFileId,
     !watchTogetherRoomId,
+    savesProgress,
   );
 
   const fallbackHandledRef = useRef<string | null>(null);

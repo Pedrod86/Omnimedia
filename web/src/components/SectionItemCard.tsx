@@ -117,6 +117,8 @@ export default function SectionItemCard({
         ) : null}
         <MediaItemMenu
           contentId={item.content_id}
+          seriesId={item.series_id}
+          seriesTitle={item.series_title}
           mediaType={item.type}
           libraryId={libraryId}
           userState={item.user_state}

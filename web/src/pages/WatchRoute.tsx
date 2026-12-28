@@ -48,6 +48,8 @@ export default function WatchRoute() {
       prePlaySubtitleMode: locationState?.prePlaySubtitleMode,
       prePlaySubtitleSelection: locationState?.prePlaySubtitleSelection,
       returnHref: locationState?.watchReturnHref,
+      channel: searchParams.get("channel") ?? undefined,
+      startAt: Number.parseInt(searchParams.get("at") ?? "0", 10) || 0,
     });
   }, [id, location.state, searchParams]);
 

@@ -14,11 +14,13 @@ import {
   Eye,
   EyeOff,
   FileText,
+  FolderPlus,
   Heart,
   LoaderCircle,
   MoreVertical,
   Plus,
   RotateCcw,
+  ThumbsDown,
   X,
 } from "lucide-react";
 import { useLocation } from "react-router";
@@ -63,6 +65,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { changeHiddenTitle, useHiddenTitles } from "@/lib/notInterested";
 import { useLongPress } from "@/hooks/useLongPress";
 import { cn } from "@/lib/utils";
 import { useWatchPlaybackController } from "@/playback/watchPlaybackContext";
@@ -88,6 +91,7 @@ const importEditMetadataDialog = () => import("@/components/EditMetadataDialog")
 const importMatchItemDialog = () => import("@/components/MatchItemDialog");
 const EditMetadataDialog = lazy(importEditMetadataDialog);
 const MatchItemDialog = lazy(importMatchItemDialog);
+const AddToCollectionDialog = lazy(() => import("@/components/AddToCollectionDialog"));
 
 function prefetchMetadataDialogs() {
   // Nothing to report here: the dialog host imports them again when it
@@ -115,6 +119,8 @@ type MediaItemMenuEntry =
         | "toggleWatched"
         | "toggleFavorite"
         | "toggleWatchlist"
+        | "addToFolder"
+        | "notInterested"
         | "dismissFromHome"
         | "viewDetails"
         | "viewPlayHistory"
@@ -135,10 +141,17 @@ interface BuildMediaItemMenuModelOptions {
   canCurateMetadata?: boolean;
   showCollectionActions?: boolean;
   dismissLabel?: string;
+  /** Offers putting the title in one of the viewer's own folders. */
+  offerFolder?: boolean;
+  /** "Not interested", or the way back when the title is hidden. */
+  notInterestedLabel?: string;
 }
 
 interface MediaItemMenuProps {
   contentId: string;
+  /** An episode card's series: "Not interested" hides the whole show. */
+  seriesId?: string;
+  seriesTitle?: string;
   mediaType: MediaItemType;
   libraryId?: number;
   userState?: MediaItemUserState;
@@ -169,6 +182,8 @@ export function buildMediaItemMenuModel({
   canCurateMetadata = isAdmin,
   showCollectionActions = true,
   dismissLabel,
+  offerFolder = false,
+  notInterestedLabel,
 }: BuildMediaItemMenuModelOptions): MediaItemMenuEntry[] {
   const entries: MediaItemMenuEntry[] = [];
   const isAudiobook = mediaType === "audiobook";
@@ -205,6 +220,13 @@ export function buildMediaItemMenuModel({
         },
       );
     }
+  }
+
+  if (offerFolder) {
+    entries.push({ kind: "action", key: "addToFolder", label: "Add to Folder" });
+  }
+  if (notInterestedLabel) {
+    entries.push({ kind: "action", key: "notInterested", label: notInterestedLabel });
   }
 
   // Manga series get a local file inspector (folder path, per-volume files).
@@ -299,6 +321,10 @@ function MediaItemMenuActionIcon({
       ) : (
         <Plus aria-hidden="true" className="size-4" />
       );
+    case "addToFolder":
+      return <FolderPlus aria-hidden="true" className="size-4" />;
+    case "notInterested":
+      return <ThumbsDown aria-hidden="true" className="size-4" />;
     case "dismissFromHome":
       return <X aria-hidden="true" className="size-4" />;
     case "viewDetails":
@@ -763,6 +789,8 @@ export function MetadataActionDialogHost({
 
 export default function MediaItemMenu({
   contentId,
+  seriesId,
+  seriesTitle,
   mediaType,
   libraryId,
   userState,
@@ -799,6 +827,8 @@ export default function MediaItemMenu({
   const [actionSheetMounted, setActionSheetMounted] = useState(false);
   const [refreshDialogMounted, setRefreshDialogMounted] = useState(false);
   const [filesDialogMounted, setFilesDialogMounted] = useState(false);
+  const [folderDialogOpen, setFolderDialogOpen] = useState(false);
+  const [folderDialogMounted, setFolderDialogMounted] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const lastMenuInteractionRef = useRef<"keyboard" | "pointer" | null>(null);
   const pointerClosedMenuRef = useRef(false);
@@ -842,6 +872,13 @@ export default function MediaItemMenu({
     [location.pathname, location.search],
   );
 
+  const hiddenTitles = useHiddenTitles();
+  const hideId =
+    mediaType === "movie" || mediaType === "series"
+      ? contentId
+      : mediaType === "episode"
+        ? seriesId
+        : undefined;
   const model = buildMediaItemMenuModel({
     mediaType,
     userState: currentUserState,
@@ -850,6 +887,15 @@ export default function MediaItemMenu({
     canCurateMetadata,
     showCollectionActions,
     dismissLabel,
+    offerFolder:
+      Boolean(currentUserState) &&
+      showCollectionActions &&
+      (mediaType === "movie" || mediaType === "series"),
+    notInterestedLabel: hideId
+      ? hiddenTitles.has(hideId)
+        ? "Suggest Again"
+        : "Not Interested"
+      : undefined,
   });
   const offersMetadataDialogs = model.some(
     (entry) =>
@@ -956,6 +1002,17 @@ export default function MediaItemMenu({
         setCurrentUserState((prev) =>
           prev ? { ...prev, in_watchlist: !prev.in_watchlist } : prev,
         );
+        return;
+      }
+      case "addToFolder": {
+        setFolderDialogMounted(true);
+        setFolderDialogOpen(true);
+        return;
+      }
+      case "notInterested": {
+        if (!hideId) return;
+        const name = (hideId === contentId ? itemTitle : seriesTitle) || "That title";
+        changeHiddenTitle(hideId, name, !hiddenTitles.has(hideId));
         return;
       }
       case "viewDetails": {
@@ -1161,6 +1218,16 @@ export default function MediaItemMenu({
           libraryId={libraryId}
           onClose={() => setMetadataAction(null)}
         />
+      )}
+      {folderDialogMounted && (
+        <Suspense fallback={null}>
+          <AddToCollectionDialog
+            open={folderDialogOpen}
+            onOpenChange={setFolderDialogOpen}
+            mediaItemId={contentId}
+            itemTitle={itemTitle}
+          />
+        </Suspense>
       )}
       {mediaType === "manga" && filesDialogMounted && (
         <MangaFilesDialog
