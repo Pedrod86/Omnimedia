@@ -53,6 +53,7 @@ func TestOfflineRouteSet(t *testing.T) {
 		t.Fatal(err)
 	}
 	deps := Dependencies{
+		AllowInvitations: true,
 		Config:           cfg,
 		AppContext:       context.Background(),
 		DB:               pool,
