@@ -820,7 +820,7 @@ var traitOnlyRules = []authRule{
 // infrastructureMiddleware is the base stack every request passes through. It
 // is listed so a genuinely new middleware stands out as unclassified.
 var infrastructureMiddleware = []string{
-	"apimw.RequestID", mwRequestID, "middleware.Recoverer", "apimw.RequestLogger", "apimw.Metrics", "refuseInvitations",
+	"apimw.RequestID", mwRequestID, "middleware.Recoverer", "apimw.RequestLogger", "apimw.Metrics", "refuseInvitations", "refuseWatchParty",
 	"httpstream.CompressExcept", "httpstream.CompressWithExclusions", "clientip.Middleware", "activitylog.NewMiddleware",
 	// netaccess.Middleware validates and strips the network access ingress
 	// token on every listener; it records the access path and never grants
