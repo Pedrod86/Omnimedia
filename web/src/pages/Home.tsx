@@ -3,11 +3,13 @@ import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { LayoutDashboard } from "lucide-react";
+import CinemaHero, { CinemaHeroSkeleton, useCinemaMovies } from "@/components/CinemaHero";
 import HeroBanner from "@/components/HeroBanner";
 import SectionRow from "@/components/SectionRow";
 import TasteSeedBanner from "@/components/TasteSeedBanner";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { HomeSectionItemsResponse, ResolvedSection, ResolvedSectionLayout } from "@/api/types";
+import { useCurrentProfile } from "@/hooks/useCurrentProfile";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { HERO_BANNER_SIZE } from "@/lib/design-system";
 import { useHiddenTitles, withoutHidden } from "@/lib/notInterested";
@@ -240,7 +242,18 @@ export default function Home() {
       return next;
     });
   };
-  const heroSlot = renderHeroSlot(viewModel.hero, retrySection);
+  // The banner shows films in cinemas, not the library. They carry no age
+  // rating, so a child's or age-limited profile keeps its own library banner.
+  const { profile } = useCurrentProfile();
+  const showsCinema = profile !== null && !profile.is_child && !profile.max_content_rating;
+  const cinema = useCinemaMovies(showsCinema);
+  const heroSlot = !showsCinema ? (
+    renderHeroSlot(viewModel.hero, retrySection)
+  ) : cinema.isPending ? (
+    <CinemaHeroSkeleton />
+  ) : cinema.data?.length ? (
+    <CinemaHero movies={cinema.data} />
+  ) : null;
   const hasHeroSlot = heroSlot !== null;
   const rowPlaceholderHeight = carouselIntrinsicHeight(cardPresentation.poster_size);
   let readyRowIndex = 0;

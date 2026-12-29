@@ -32,7 +32,7 @@ import { playerV2 } from "../player-v2";
 import { usePlayerConfig } from "../context/PlayerConfigContext";
 import { lowerQualityOption, qualityOptionsFromPlanV3 } from "../playback-info";
 import { preconnectToStreamOrigin } from "../stream-url";
-import { WatchTogetherPanel } from "./WatchTogetherPanel";
+import PlayerClock from "./PlayerClock";
 import { readPlanInvalidatedPayload, VIDEO_PLAYBACK_COMMANDS } from "../realtime-protocol";
 import type {
   PlaybackRealtimeCommandEnvelope,
@@ -95,12 +95,6 @@ import {
   type RoomCatchupTarget,
 } from "../utils/roomSyncCatchup";
 import { pendingServerSubtitleSelection } from "../utils/playableSubtitles";
-import {
-  copyWatchTogetherInvite,
-  endWatchTogetherRoom,
-  stopWatchTogetherPlayback,
-  setWatchTogetherGuestControl,
-} from "@/lib/watchTogetherActions";
 import { toast } from "sonner";
 
 let hlsJSModule: Promise<typeof HlsType> | null = null;
@@ -3478,31 +3472,6 @@ export function VideoPlayer({
     onReturnFromPostRoll?.();
   }, [onReturnFromPostRoll]);
 
-  const handleCopyWatchTogetherInvite = useCallback(async () => {
-    const copied = await copyWatchTogetherInvite(
-      watchTogether.room?.invite_path,
-      watchTogether.room?.code,
-    );
-    if (!copied) {
-      showWatchTogetherNotice("Invite link is not ready yet.", "info");
-    }
-  }, [showWatchTogetherNotice, watchTogether.room]);
-
-  const handleToggleGuestControl = useCallback(
-    async (policy: "host_only" | "guest_play_pause") => {
-      await setWatchTogetherGuestControl(watchTogether.updatePolicy, policy);
-    },
-    [watchTogether],
-  );
-
-  const handleEndRoom = useCallback(async () => {
-    await endWatchTogetherRoom(watchTogether.closeRoom);
-  }, [watchTogether]);
-
-  const handleStopRoomPlayback = useCallback(async () => {
-    await stopWatchTogetherPlayback(watchTogether.stopPlayback);
-  }, [watchTogether]);
-
   // -- Render --
 
   const isPostrollVisible = displayMode === "postroll" && !hasEnded;
@@ -3542,6 +3511,7 @@ export function VideoPlayer({
           </svg>
         </div>
       )}
+      {!isDetached && <PlayerClock />}
       {/* Back button + media info */}
       {!isDetached && (
         <div
@@ -3625,44 +3595,6 @@ export function VideoPlayer({
           </div>
         </div>
       )}
-
-      {!isDetached &&
-      watchTogetherRoomId &&
-      !watchTogether.closedReason &&
-      !watchTogether.replacementReason ? (
-        <WatchTogetherPanel
-          room={watchTogether.room}
-          connectionState={watchTogether.connectionState}
-          visible={controlsVisible}
-          onCopyInvite={() => void handleCopyWatchTogetherInvite()}
-          onToggleGuestControl={(policy) => void handleToggleGuestControl(policy)}
-          onEndRoom={() => void handleEndRoom()}
-          onStopPlayback={() => void handleStopRoomPlayback()}
-        />
-      ) : null}
-
-      {!isDetached && watchTogetherRoomId && watchTogether.replacementReason ? (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 px-6">
-          <div role="alert" className="max-w-sm text-center text-white">
-            <h2 className="text-lg font-semibold">Watch Party joined on another device</h2>
-            <p className="mt-2 text-sm text-white/70">{watchTogether.replacementReason}</p>
-            <button
-              type="button"
-              onClick={watchTogether.rejoinRoom}
-              className="mt-4 rounded-md bg-white px-4 py-2 text-sm font-medium text-black"
-            >
-              Rejoin Watch Party
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleExit()}
-              className="mt-4 ml-3 rounded-md border border-white/30 px-4 py-2 text-sm font-medium"
-            >
-              Leave Watch Party
-            </button>
-          </div>
-        </div>
-      ) : null}
 
       {/* Loading overlay — stays up until the first frame renders */}
       {!isDetached && (awaitingFirstFrame || !isPlayerReady) && !error && (

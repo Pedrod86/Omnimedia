@@ -11,7 +11,6 @@ import {
   Plug,
   Sparkles,
   Subtitles,
-  Users,
   Wand2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -40,7 +39,6 @@ const KNOWN_KINDS = new Set(["welcome", "feature_card", "setting_choice", "hando
 const ILLUSTRATIONS: Record<string, LucideIcon> = {
   welcome: Sparkles,
   watchlist: Heart,
-  "watch-together": Users,
   requests: Wand2,
   recommendations: Sparkles,
   calendar: CalendarDays,

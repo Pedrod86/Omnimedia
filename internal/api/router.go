@@ -905,17 +905,12 @@ func newChiRouter(deps Dependencies) chi.Router {
 		requestHandler = handlers.NewRequestsHandler(requestSvc)
 
 		// Onboarding tour manifest: gates consult live state at request time
-		// so admin toggles apply without a restart. The watch-together gate
-		// reads the handler variable assigned later in this function — by the
-		// time requests are served it is settled.
+		// so admin toggles apply without a restart.
 		if deps.UserStoreProvider != nil {
 			onboardingGates := onboarding.Gates{
 				Requests: func(ctx context.Context) bool {
 					settings, err := requestsRepo.GetSettings(ctx)
 					return err == nil && settings.RequestsEnabled
-				},
-				WatchTogether: func(context.Context) bool {
-					return watchTogetherHandler != nil
 				},
 				Recommendations: func(ctx context.Context) bool {
 					if settingsRepo == nil {
@@ -2410,12 +2405,12 @@ func newChiRouter(deps Dependencies) chi.Router {
 		if watchTogetherHandler.MemberState != nil && watchTogetherHandler.Details != nil {
 			v2deps.WatchTogetherPicker = watchTogetherHandler
 		}
-		v2deps.WatchTogetherCapability = watchTogetherHandler
+		// WatchTogetherCapability stays unset: Watch Party is removed (see
+		// refuseWatchParty), and apps hide it when this reads not configured.
 		v2deps.WatchTogetherCreate = watchTogetherHandler
 		if deps.RedisClient != nil && sessionRepo != nil && userRepo != nil {
 			socket := handlers.NewWatchTogetherSocketV2(watchTogetherHandler, watchtogether.NewRoomSocketCredentialStore(deps.RedisClient), sessionRepo, userRepo, viewerResolver, checkPrimaryProfile, deps.PublicURL)
 			v2deps.WatchTogetherSocket = socket
-			playbackHandler.WatchTogetherAvailable = true
 			if deps.OnConfigChange != nil {
 				deps.OnConfigChange(func(_, updated *config.Config) { socket.SetPublicOrigin(updated.Server.PublicURL) })
 			}
@@ -4392,6 +4387,7 @@ func useBaseMiddleware(r chi.Router, deps Dependencies) {
 	if !deps.AllowInvitations {
 		r.Use(refuseInvitations)
 	}
+	r.Use(refuseWatchParty)
 
 	// Compress text-like responses (JSON, SVG, …), while leaving exact bulk
 	// media routes unwrapped so their io.ReaderFrom/sendfile path survives,

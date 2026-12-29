@@ -131,8 +131,6 @@ export function buildWatchRouteRequest(
     contentId,
     fileId: parseOptionalInt(searchParams.get("fileId")),
     libraryId: parseOptionalInt(searchParams.get("libraryId")),
-    roomId: searchParams.get("room_id") ?? undefined,
-    roomToken: searchParams.get("room_token") ?? undefined,
     restart: searchParams.get("restart") === "1",
     channel: searchParams.get("channel") ?? undefined,
     startAt: parseOptionalInt(searchParams.get("at")),

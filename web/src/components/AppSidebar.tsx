@@ -62,7 +62,6 @@ import {
   MonitorPlay,
   Server,
   Home,
-  UsersRound,
   ChevronDown,
   ChevronRight,
   PinOff,
@@ -71,6 +70,7 @@ import {
   BookHeadphones,
   Send,
   Bell,
+  UsersRound,
 } from "lucide-react";
 import { useUICustomization } from "@/hooks/useUICustomization";
 import { menuItemKey } from "@/lib/uiCustomization";
@@ -933,23 +933,6 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
                   )}
                   <List className="h-[18px] w-[18px] shrink-0" />
                   <SidebarLabel show={showLabels}>Watchlist</SidebarLabel>
-                </ViewTransitionLink>
-              </li>
-              <li>
-                <ViewTransitionLink
-                  to="/rooms"
-                  onClick={onNavigate}
-                  className={navLinkClass("/rooms")}
-                  aria-current={isActive("/rooms") ? "page" : undefined}
-                >
-                  {isActive("/rooms") && (
-                    <span
-                      className="absolute top-1/2 left-0 h-[18px] w-[3px] -translate-y-1/2 rounded-r-sm"
-                      style={{ background: "var(--primary)" }}
-                    />
-                  )}
-                  <UsersRound className="h-[18px] w-[18px] shrink-0" />
-                  <SidebarLabel show={showLabels}>Watch Party</SidebarLabel>
                 </ViewTransitionLink>
               </li>
               <li>

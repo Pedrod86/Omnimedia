@@ -8,7 +8,7 @@ import (
 func gatesAllOn() Gates {
 	on := func(context.Context) bool { return true }
 	return Gates{
-		Requests: on, WatchTogether: on, Recommendations: on,
+		Requests: on, Recommendations: on,
 		Notifications: on, Calendar: on, JellyfinCompat: on,
 	}
 }
@@ -42,7 +42,7 @@ func TestFlowForAllGatesOn(t *testing.T) {
 	if ids[len(ids)-1] != StepIDHandoffTaste {
 		t.Errorf("last step = %q, want handoff-taste", ids[len(ids)-1])
 	}
-	for _, want := range []string{StepIDRequests, StepIDWatchTogether, StepIDRecommendations, StepIDPlaybackQuality} {
+	for _, want := range []string{StepIDRequests, StepIDRecommendations, StepIDPlaybackQuality} {
 		if !contains(ids, want) {
 			t.Errorf("missing step %q with all gates on", want)
 		}
@@ -52,7 +52,7 @@ func TestFlowForAllGatesOn(t *testing.T) {
 func TestFlowForDropsGatedSteps(t *testing.T) {
 	flow := FlowFor(context.Background(), Gates{}, SurfaceWeb, false)
 	ids := stepIDs(flow)
-	for _, gated := range []string{StepIDRequests, StepIDWatchTogether, StepIDRecommendations, "calendar-notifications"} {
+	for _, gated := range []string{StepIDRequests, StepIDRecommendations, "calendar-notifications"} {
 		if contains(ids, gated) {
 			t.Errorf("step %q shown with its feature off", gated)
 		}

@@ -328,34 +328,6 @@ describe("VideoPlayer room catch-up", () => {
     return { ...rendered, connection, video, command, onReanchorSeek };
   }
 
-  it("pauses displaced playback and offers an explicit room rejoin", async () => {
-    const { connection, video, rerenderPlayer } = setup(100);
-    vi.mocked(video.pause).mockClear();
-    rerenderPlayer({
-      watchTogetherConnection: {
-        ...connection,
-        connectionState: "disconnected",
-        replacementReason: "This profile joined the Watch Party on another device.",
-      },
-    });
-    await act(() => vi.advanceTimersByTimeAsync(2_000));
-    expect(video.pause).toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "This profile joined the Watch Party on another device.",
-    );
-    expect(
-      screen.queryByText("Reconnecting to room. Controls are temporarily unavailable."),
-    ).toBeNull();
-    expect(connection.closeRoom).not.toHaveBeenCalled();
-    expect(connection.rejoinRoom).not.toHaveBeenCalled();
-    // Native media controls and delayed translation resumes also obey the stop.
-    vi.mocked(video.pause).mockClear();
-    fireEvent.play(video);
-    expect(video.pause).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole("button", { name: "Rejoin Watch Party" }));
-    expect(connection.rejoinRoom).toHaveBeenCalledOnce();
-  });
-
   it("does not warn about a room socket that reconnects quickly", async () => {
     const { connection, rerenderPlayer } = setup(100);
     rerenderPlayer({ watchTogetherConnection: { ...connection, connectionState: "disconnected" } });
@@ -469,27 +441,6 @@ describe("VideoPlayer room catch-up", () => {
     expect(screen.getByText("Only the host can seek the room.")).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(8_000));
     expect(screen.queryByText("Only the host can seek the room.")).toBeNull();
-  });
-
-  it("keeps displaced playback stopped on a late lobby read and leaves through the hub", async () => {
-    const { connection, rerenderPlayer } = setup(100);
-    const onExit = vi.fn();
-    rerenderPlayer({
-      onExit,
-      watchTogetherConnection: {
-        ...connection,
-        room: { ...connection.room!, phase: "lobby" },
-        connectionState: "disconnected",
-        replacementReason: "This profile joined the Watch Party on another device.",
-      },
-    });
-    expect(onExit).not.toHaveBeenCalled();
-    await act(async () =>
-      fireEvent.click(screen.getByRole("button", { name: "Leave Watch Party" })),
-    );
-    expect(onExit).toHaveBeenCalledWith(expect.objectContaining({ destinationHref: "/rooms" }));
-    expect(connection.closeRoom).not.toHaveBeenCalled();
-    expect(connection.rejoinRoom).not.toHaveBeenCalled();
   });
 
   it.each([

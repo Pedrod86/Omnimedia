@@ -16,7 +16,6 @@ import SplitItemDialog from "@/components/SplitItemDialog";
 import PageBack from "@/components/PageBack";
 import RecommendationGrid from "@/components/RecommendationGrid";
 import DetailHero from "./DetailHero";
-import { useDetailWatchTogether } from "@/pages/watchtogether/DetailWatchTogether";
 import { useOnViewTranslation } from "@/hooks/useOnViewTranslation";
 import SeasonCarousel from "./SeasonCarousel";
 import SeasonEpisodeGrid from "./components/SeasonEpisodeGrid";
@@ -77,31 +76,6 @@ export default function SeriesContent({
       }
     : undefined;
 
-  // The party's default episode is the one the play button starts. The server
-  // resolves each season's target with the same rule as the series target, so
-  // the season holding it is the one whose own target matches. Its episode
-  // list (shared with the grid on single-season shows) names the episode.
-  const nextUpSeason = item.play_content_id
-    ? seasons.find((season) => season.play_content_id === item.play_content_id)
-    : undefined;
-  const nextUpEpisode = useItemEpisodes(nextUpSeason?.content_id).data?.episodes.find(
-    (episode) => episode.content_id === item.play_content_id,
-  );
-  const watchTogether = useDetailWatchTogether({
-    item,
-    target: nextUpEpisode
-      ? {
-          content_id: nextUpEpisode.content_id,
-          title: nextUpEpisode.title,
-          subtitle: `S${nextUpEpisode.season_number} E${nextUpEpisode.episode_number}`,
-          poster_url: item.poster_url,
-          poster_thumbhash: item.poster_thumbhash,
-        }
-      : null,
-    seriesId: item.content_id,
-    initialSeasonNumber: nextUpSeason?.season_number,
-  });
-
   return (
     <div>
       <div className="episode-detail-viewport series-detail-viewport">
@@ -145,7 +119,6 @@ export default function SeriesContent({
               compactMobile
               item={item}
               contentId={item.content_id}
-              watchTogether={watchTogether.menu}
               playHref={primaryAction.href}
               playLabel={primaryAction.label}
               onRefresh={
@@ -236,7 +209,6 @@ export default function SeriesContent({
           onOpenChange={setSplitOpen}
         />
       )}
-      {watchTogether.sheet}
     </div>
   );
 }

@@ -151,9 +151,6 @@ const PersonalizeSettings = lazy(() => import("@/pages/settings/PersonalizeSetti
 const ConnectAppsSettings = lazy(() => import("@/pages/settings/ConnectAppsSettings"));
 const InterfaceSettings = lazy(() => import("@/pages/settings/InterfaceSettings"));
 const AccountSettings = lazy(() => import("@/pages/settings/AccountSettings"));
-const WatchPartyHub = lazy(() => import("@/pages/watchtogether/WatchPartyHub"));
-const WatchPartyInvite = lazy(() => import("@/pages/watchtogether/WatchPartyInvite"));
-const WatchTogetherRoomPage = lazy(() => import("@/pages/watchtogether/WatchTogetherRoomPage"));
 const WatchRoute = lazy(() => import("@/pages/WatchRoute"));
 const ProfileCustomizeHome = lazy(() => import("@/pages/ProfileCustomizeHome"));
 
@@ -485,8 +482,8 @@ function AppRoutes() {
       <Route path="/reset-password/:token" element={<PasswordReset />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path={CHANGE_PASSWORD_PATH} element={<ChoosePassword />} />
-      {/* Shared Watch Party links: offers the native app on phones, else forwards to /rooms. */}
-      <Route path="/rooms/join" element={<WatchPartyInvite />} />
+      {/* Watch Party is gone; its old links land on Home. */}
+      <Route path="/rooms/*" element={<Navigate to="/" replace />} />
       <Route path="/household-setup" element={<HouseholdSetup />} />
       <Route
         path="/*"
@@ -648,8 +645,6 @@ function AppRoutes() {
                           <Route path="/live-tv" element={<LiveTV />} />
                           <Route path="/servers" element={<MediaServers />} />
                           <Route path="/channels" element={<ChannelsPage />} />
-                          <Route path="/rooms" element={<WatchPartyHub />} />
-                          <Route path="/rooms/:roomId" element={<WatchTogetherRoomPage />} />
                           <Route
                             path="/favorites"
                             element={<LegacyPersonalCatalogRedirect source="favorites" />}

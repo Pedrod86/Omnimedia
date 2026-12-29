@@ -1,3 +1,4 @@
+import AdminCacheCleanup from "@/components/AdminCacheCleanup";
 import AdminCatalogMaintenance from "@/components/AdminCatalogMaintenance";
 import AdminJobHistory from "@/components/AdminJobHistory";
 
@@ -14,6 +15,7 @@ export default function AdminMaintenance() {
         </div>
       </div>
 
+      <AdminCacheCleanup />
       <AdminCatalogMaintenance />
       <AdminJobHistory />
     </div>

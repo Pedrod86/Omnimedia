@@ -4,7 +4,6 @@ package onboarding
 const (
 	StepIDWelcome         = "welcome"
 	StepIDPlaybackQuality = "playback-quality"
-	StepIDWatchTogether   = "watch-together"
 	StepIDRequests        = "requests"
 	StepIDRecommendations = "recommendations"
 	StepIDApps            = "apps"
@@ -67,16 +66,6 @@ var tourSteps = []Step{
 		Title:        "Favorites teach, your Watchlist remembers",
 		Body:         "Favorites tell Silo what you love and shape your recommendations. Your Watchlist is the get-to-it-eventually pile — and Silo tells you when something on it arrives. Both live in the sidebar under Your Stuff.",
 		Illustration: "watchlist",
-	},
-	{
-		ID:           StepIDWatchTogether,
-		Kind:         KindFeatureCard,
-		Title:        "Watch Party: same movie, different couches",
-		Body:         "Start a Watch Party, send the link, and play, pause, and seek stay in sync for everyone — no browser extension, no screen share. You'll find it in the sidebar whenever you want a movie night.",
-		Illustration: StepIDWatchTogether,
-		Route:        "/rooms",
-		ActionLabel:  "Open Watch Party",
-		gate:         gateWatchTogether,
 	},
 	{
 		ID:           StepIDRequests,

@@ -60,11 +60,10 @@ describe("buildWatchRouteRequest", () => {
     });
   });
 
-  it("includes room credentials in the request key", () => {
-    const first = makeRequest("room_id=room-1&room_token=token-a");
-    const second = makeRequest("room_id=room-1&room_token=token-b");
-
-    expect(first.requestKey).not.toBe(second.requestKey);
+  it("ignores old Watch Party links", () => {
+    expect(makeRequest("room_id=room-1&room_token=token-a").requestKey).toBe(
+      makeRequest("").requestKey,
+    );
   });
 
   it("includes pre-play overrides in the request key", () => {
@@ -285,21 +284,6 @@ describe("buildWatchPageProps", () => {
     expect(props).toMatchObject({
       initialPosition: 0,
       forceInitialPosition: true,
-    });
-  });
-
-  it("forces room-driven playback starts to restart from room state", () => {
-    const props = buildWatchPageProps({
-      request: makeRequest("room_id=room-1&room_token=token-1&restart=1"),
-      item: makeWatchDetail(),
-      currentProfile: profile,
-    });
-
-    expect(props).toMatchObject({
-      watchTogetherRoomId: "room-1",
-      watchTogetherRoomToken: "token-1",
-      forceInitialPosition: true,
-      initialPosition: 0,
     });
   });
 

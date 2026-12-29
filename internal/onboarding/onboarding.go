@@ -37,7 +37,6 @@ const (
 // Gate names steps may reference (see Gates).
 const (
 	gateRequests        = "requests"
-	gateWatchTogether   = "watch_together"
 	gateRecommendations = "recommendations"
 	gateNotifications   = "notifications"
 	gateCalendar        = "calendar"
@@ -116,7 +115,6 @@ type Flow struct {
 // check means "off".
 type Gates struct {
 	Requests        func(ctx context.Context) bool
-	WatchTogether   func(ctx context.Context) bool
 	Recommendations func(ctx context.Context) bool
 	Notifications   func(ctx context.Context) bool
 	Calendar        func(ctx context.Context) bool
@@ -126,7 +124,6 @@ type Gates struct {
 func (g Gates) enabled(ctx context.Context, gate string) bool {
 	check := map[string]func(context.Context) bool{
 		gateRequests:        g.Requests,
-		gateWatchTogether:   g.WatchTogether,
 		gateRecommendations: g.Recommendations,
 		gateNotifications:   g.Notifications,
 		gateCalendar:        g.Calendar,

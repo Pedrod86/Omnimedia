@@ -3,6 +3,7 @@ import type Hls from "hls.js";
 import { Loader2, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { openLiveTVStream } from "@/hooks/queries/liveTV";
+import PlayerClock from "@/player/components/PlayerClock";
 
 // A live source that drops usually returns within seconds. Each retry asks for
 // a new stream link, which also covers a link that expired mid-watch.
@@ -117,6 +118,7 @@ export default function LiveTVPlayer({ channelId, title }: LiveTVPlayerProps) {
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
+      <PlayerClock />
       <video
         ref={videoRef}
         controls

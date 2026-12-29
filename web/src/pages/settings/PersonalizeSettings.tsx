@@ -59,8 +59,8 @@ export default function PersonalizeSettings() {
             <div>
               <h3 className="text-base font-semibold">Replay the feature tour</h3>
               <p className="text-muted-foreground mt-1 text-sm">
-                A two-minute walkthrough of what this server can do — watch together, requests,
-                watchlists, and the playback settings worth knowing about.
+                A two-minute walkthrough of what this server can do — requests, watchlists, and the
+                playback settings worth knowing about.
               </p>
             </div>
             <Button variant="outline" onClick={() => setReplaying(true)}>

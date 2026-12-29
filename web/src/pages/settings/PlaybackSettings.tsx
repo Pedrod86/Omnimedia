@@ -27,6 +27,7 @@ import {
 } from "@/hooks/queries/settingValues";
 import { useAutoPlayNextSetting } from "@/hooks/queries/autoPlayNext";
 import { useSeekPreferences } from "@/hooks/queries/seekPreferences";
+import { setPlayerClockEnabled, usePlayerClock } from "@/lib/playerClock";
 import type { SeekDirection } from "@/lib/seekIntervals";
 import { useProfileDefaultWriter } from "@/hooks/queries/profileDefaults";
 import { toast } from "sonner";
@@ -185,6 +186,17 @@ function AutoPlayNextSetting() {
           }}
         />
       )}
+    />
+  );
+}
+
+function PlayerClockSetting() {
+  const enabled = usePlayerClock();
+  return (
+    <SettingRow
+      label="Show a clock"
+      description="Show the time of day in the top right corner while something plays. Applies to this browser."
+      control={(id) => <Switch id={id} checked={enabled} onCheckedChange={setPlayerClockEnabled} />}
     />
   );
 }
@@ -523,6 +535,7 @@ export default function PlaybackSettings() {
         description="These preferences apply unless a library or item has a more specific playback choice."
       >
         <QualitySetting />
+        <PlayerClockSetting />
         {supportsThemeMusic ? (
           <SettingRow
             label={SETTING_DEFINITIONS[SETTING_KEYS.UI_THEME_MUSIC_ENABLED].label}

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import type { TofaClient, TofaCue, TofaStream, TofaTrack } from "@/lib/tofa";
+import PlayerClock from "@/player/components/PlayerClock";
 
 const REPORT_EVERY_MS = 10_000;
 const NO_SUBTITLES = "off";
@@ -209,6 +210,7 @@ export default function TofaPlayer({
         className="flex flex-col overflow-hidden rounded-xl bg-black text-white [&:fullscreen]:rounded-none"
       >
         <div className="relative aspect-video min-h-0 w-full flex-1">
+          <PlayerClock />
           <video
             ref={videoRef}
             playsInline

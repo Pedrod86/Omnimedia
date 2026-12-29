@@ -15,7 +15,6 @@ const mocks = vi.hoisted(() => ({
   actionBarProps: { value: null as Record<string, unknown> | null },
   /** Each distinct play button the page showed, in order. */
   playButtonStates: [] as string[],
-  watchTogether: { value: null as Record<string, unknown> | null },
 }));
 
 vi.mock("@/api/v2/request", async (importOriginal) => ({
@@ -32,12 +31,6 @@ vi.mock("@/hooks/useCurrentProfile", () => ({
 vi.mock("@/hooks/useIsActingAdmin", () => ({ useIsActingAdmin: () => false }));
 vi.mock("@/hooks/useOnViewTranslation", () => ({
   useOnViewTranslation: () => ({ translating: false, onTranslate: undefined }),
-}));
-vi.mock("@/pages/watchtogether/DetailWatchTogether", () => ({
-  useDetailWatchTogether: (args: Record<string, unknown>) => {
-    mocks.watchTogether.value = args;
-    return { menu: undefined, sheet: null };
-  },
 }));
 vi.mock("@/playback/watchPlaybackContext", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/playback/watchPlaybackContext")>()),
@@ -237,7 +230,6 @@ describe("series page request budget and play target", () => {
     mocks.v2.mockReset();
     mocks.actionBarProps.value = null;
     mocks.playButtonStates.length = 0;
-    mocks.watchTogether.value = null;
   });
 
   afterEach(() => {
@@ -257,16 +249,11 @@ describe("series page request budget and play target", () => {
     // The series detail alone decides the button, so it never changes after
     // the first render.
     expect(mocks.playButtonStates).toEqual(["Resume /watch/s2e2"]);
-    expect(mocks.watchTogether.value).toMatchObject({
-      target: { content_id: "s2e2", title: "Episode 2.2", subtitle: "S2 E2" },
-      initialSeasonNumber: 2,
-    });
     expect(requestLog()).toEqual([
       `GET /api/v2/catalog/items/{id} ${SERIES_ID}`,
       "GET /api/v2/settings/values/effective",
       `GET /api/v2/catalog/series/{id}/seasons ${SERIES_ID}`,
       `GET /api/v2/recommendations/similar/{item_id} ${SERIES_ID}`,
-      "GET /api/v2/catalog/items/{id}/episodes season-2",
     ]);
   });
 
@@ -282,9 +269,9 @@ describe("series page request budget and play target", () => {
     await openSeriesPage();
 
     expect(playButton()).toEqual({ href: "/watch/s2e2", label: "Resume" });
-    // Detail, theme settings, seasons and similar titles, plus the target
-    // season's episodes for Watch Together. Nothing scales with the profile's history.
-    expect(requestLog()).toHaveLength(5);
+    // Detail, theme settings, seasons and similar titles.
+    // Nothing scales with the profile's history.
+    expect(requestLog()).toHaveLength(4);
     expect(requestLog().filter((request) => request.startsWith("GET /api/v2/progress"))).toEqual(
       [],
     );
@@ -306,7 +293,7 @@ describe("series page request budget and play target", () => {
       href: "/watch/s1e1",
       label: "Start From Episode 1",
     });
-    expect(requestLog()).toHaveLength(5);
+    expect(requestLog()).toHaveLength(4);
   });
 
   it("plays the first unwatched episode after a finished one", async () => {
@@ -322,11 +309,7 @@ describe("series page request budget and play target", () => {
     await openSeriesPage();
 
     expect(playButton()).toEqual({ href: "/watch/s2e1", label: "Play Next" });
-    expect(mocks.watchTogether.value).toMatchObject({
-      target: { content_id: "s2e1", subtitle: "S2 E1" },
-      initialSeasonNumber: 2,
-    });
-    expect(requestLog()).toHaveLength(5);
+    expect(requestLog()).toHaveLength(4);
   });
 
   it("starts an unstarted series from episode 1", async () => {
@@ -345,7 +328,7 @@ describe("series page request budget and play target", () => {
       href: "/watch/s1e1",
       label: "Start From Episode 1",
     });
-    expect(requestLog()).toHaveLength(5);
+    expect(requestLog()).toHaveLength(4);
   });
 
   it("plays the specials once every regular episode is watched", async () => {
@@ -364,11 +347,7 @@ describe("series page request budget and play target", () => {
     await openSeriesPage();
 
     expect(playButton()).toEqual({ href: "/watch/s0e1", label: "Play Next" });
-    expect(mocks.watchTogether.value).toMatchObject({
-      target: { content_id: "s0e1", subtitle: "S0 E1" },
-      initialSeasonNumber: 0,
-    });
-    expect(requestLog()).toHaveLength(5);
+    expect(requestLog()).toHaveLength(4);
   });
 
   it("starts an unstarted series at season 1, not the specials", async () => {
@@ -385,11 +364,7 @@ describe("series page request budget and play target", () => {
     await openSeriesPage();
 
     expect(playButton()).toEqual({ href: "/watch/s1e1", label: "Start From Episode 1" });
-    expect(mocks.watchTogether.value).toMatchObject({
-      target: { content_id: "s1e1", subtitle: "S1 E1" },
-      initialSeasonNumber: 1,
-    });
-    expect(requestLog()).toHaveLength(5);
+    expect(requestLog()).toHaveLength(4);
   });
 
   it("shares the single season's episode list with the episode grid", async () => {
