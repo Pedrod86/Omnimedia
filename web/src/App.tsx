@@ -128,6 +128,7 @@ const AdminRecommendations = lazy(() => import("@/pages/AdminRecommendations"));
 const AdminPolicyLayout = lazy(() => import("@/pages/admin-policy/AdminPolicyLayout"));
 const Recommendations = lazy(importRecommendations);
 const RecommendationsSection = lazy(() => import("@/pages/RecommendationsSection"));
+const MediaServers = lazy(() => import("@/pages/servers/MediaServers"));
 const LiveTV = lazy(() => import("@/pages/livetv/LiveTV"));
 const Calendar = lazy(() => import("@/pages/Calendar"));
 const PasswordReset = lazy(() => import("@/pages/PasswordReset"));
@@ -645,6 +646,7 @@ function AppRoutes() {
                           <Route path="/item/:id" element={<ItemDetail />} />
                           <Route path="/person/:id" element={<PersonDetail />} />
                           <Route path="/live-tv" element={<LiveTV />} />
+                          <Route path="/servers" element={<MediaServers />} />
                           <Route path="/channels" element={<ChannelsPage />} />
                           <Route path="/rooms" element={<WatchPartyHub />} />
                           <Route path="/rooms/:roomId" element={<WatchTogetherRoomPage />} />

@@ -60,6 +60,7 @@ import {
   Sparkles,
   CalendarDays,
   MonitorPlay,
+  Server,
   Home,
   UsersRound,
   ChevronDown,
@@ -469,6 +470,23 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
           )}
           <MonitorPlay className="h-[18px] w-[18px] shrink-0" />
           <SidebarLabel show={showLabels}>My Channels</SidebarLabel>
+        </ViewTransitionLink>
+      </li>
+      <li>
+        <ViewTransitionLink
+          to="/servers"
+          onClick={onNavigate}
+          className={navLinkClass("/servers")}
+          aria-current={isActive("/servers") ? "page" : undefined}
+        >
+          {isActive("/servers") && (
+            <span
+              className="absolute top-1/2 left-0 h-[18px] w-[3px] -translate-y-1/2 rounded-r-sm"
+              style={{ background: "var(--primary)" }}
+            />
+          )}
+          <Server className="h-[18px] w-[18px] shrink-0" />
+          <SidebarLabel show={showLabels}>Media Servers</SidebarLabel>
         </ViewTransitionLink>
       </li>
       {links.map((link) => (
@@ -971,7 +989,7 @@ export default function AppSidebar({ onNavigate, collapsed = false }: AppSidebar
             </ul>
           </div>
 
-          {/* Tools: Live TV, My Channels and the plugins chosen in selectAppNavLinks. */}
+          {/* Tools: Live TV, My Channels, Media Servers and the plugins chosen in selectAppNavLinks. */}
           <div className="sidebar-apps">
             <SidebarSectionHeader show={showLabels}>Tools</SidebarSectionHeader>
             {renderAppNavList(pluginNavLinks)}
