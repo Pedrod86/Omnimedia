@@ -188,8 +188,8 @@ export default function AdminAutoscan({ embedded = false }: AdminAutoscanProps =
               ))}
           </div>
           <p className="text-muted-foreground max-w-2xl text-sm leading-6">
-            Silo re-scans a library as soon as something changes, instead of waiting for the next
-            scheduled scan. Add a source for each thing you want watched.
+            Omnimedia re-scans a library as soon as something changes, instead of waiting for the
+            next scheduled scan. Add a source for each thing you want watched.
           </p>
         </div>
         <div className="flex items-center gap-3">

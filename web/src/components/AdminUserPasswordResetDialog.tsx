@@ -120,7 +120,7 @@ export function AdminUserPasswordResetDialog({
           <p className="text-muted-foreground text-xs">
             {!linkAvailable ? (
               <>
-                Set the Silo public URL to create reset links.{" "}
+                Set the Omnimedia public URL to create reset links.{" "}
                 <Link
                   to="/admin/settings/general"
                   className="text-foreground inline-flex items-center gap-1 font-medium hover:underline"

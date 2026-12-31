@@ -377,7 +377,7 @@ export function StorageStep() {
               ? "Storage lock status is unavailable. Reload before changing the backend."
               : artworkLocked
                 ? "Locked: files have already been stored on this backend. Change it from Admin › Settings › Storage & Database, which moves them."
-                : "Where Silo keeps artwork, subtitles, and other library assets."
+                : "Where Omnimedia keeps artwork, subtitles, and other library assets."
           }
           onChange={(value) => {
             form.setValue("artwork.storage_backend", value);
@@ -476,7 +476,7 @@ export function StorageStep() {
             disabled={busy}
             locationLocked={locationStatusUnavailable || privateLocked}
             locationStatusUnavailable={locationStatusUnavailable}
-            lockedDescription="Locked: Silo records a configured private bucket at startup, even when empty. Stored library assets also lock this location. Change it from Admin › Settings › Storage & Database."
+            lockedDescription="Locked: Omnimedia records a configured private bucket at startup, even when empty. Stored library assets also lock this location. Change it from Admin › Settings › Storage & Database."
           />
         </Backend>
       </StepSection>

@@ -379,7 +379,7 @@ const NAV_SECTIONS: NavSection[] = [
         path: "history-import",
         label: "History Import",
         icon: Clock,
-        description: "Bring an existing Emby watch history into Silo.",
+        description: "Bring an existing Emby watch history into Omnimedia.",
         keywords: ["emby", "watched history", "import", "mapping", "sync"],
         settings: settingIndex(
           "New import",
@@ -610,7 +610,7 @@ export default function SettingsLayout() {
               <div className="min-w-0 space-y-3">
                 <h1 className="page-title text-[clamp(2rem,4vw,3rem)]">Settings</h1>
                 <p className="page-subtitle text-sm sm:text-base">
-                  Make Silo work the way you like.
+                  Make Omnimedia work the way you like.
                 </p>
               </div>
               <SettingsSearchInput

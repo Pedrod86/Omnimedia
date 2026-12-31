@@ -343,10 +343,10 @@ function RegisterRelayRow({
   const expirationValid = expiration != null && !Number.isNaN(expiration.getTime());
   const renewalStatus = expirationValid
     ? expiration.getTime() <= Date.now()
-      ? "Expired; Silo renews it before the next delivery."
-      : `Expires ${expiration.toLocaleString()}; Silo renews automatically.`
+      ? "Expired; Omnimedia renews it before the next delivery."
+      : `Expires ${expiration.toLocaleString()}; Omnimedia renews automatically.`
     : configured
-      ? "Expiration unknown; Silo refreshes the credential on its next renewal."
+      ? "Expiration unknown; Omnimedia refreshes the credential on its next renewal."
       : "No relay credential is registered.";
 
   const registerRelay = async () => {
@@ -525,8 +525,8 @@ function DiscordSetupGuide() {
             </li>
             <li>
               Bot page: reset and copy the <strong>Token</strong>. Leave all Privileged Gateway
-              Intents (Presence, Server Members, Message Content) <strong>off</strong> — Silo never
-              connects to the gateway; it only sends DMs.
+              Intents (Presence, Server Members, Message Content) <strong>off</strong> — Omnimedia
+              never connects to the gateway; it only sends DMs.
             </li>
             <li>
               Keep <strong>Requires OAuth2 Code Grant</strong> off, or the invite link below
@@ -1100,7 +1100,7 @@ export default function NotificationsAdminSettings() {
             <div className="settings-field-list">
               <SettingField
                 label="Send email from this server"
-                description="Covers every email Silo sends, not just notifications."
+                description="Covers every email Omnimedia sends, not just notifications."
                 type="toggle"
                 value={form.getValue("email.enabled")}
                 onChange={(v) => form.setValue("email.enabled", v)}
@@ -1338,7 +1338,7 @@ export default function NotificationsAdminSettings() {
               />
               <SettingField
                 label="Mention the requester on Discord"
-                description="Unlinked accounts show their Silo username instead."
+                description="Unlinked accounts show their Omnimedia username instead."
                 type="toggle"
                 value={form.getValue("notifications.server_channels.mention_requesters")}
                 onChange={(v) =>
@@ -1420,7 +1420,7 @@ export default function NotificationsAdminSettings() {
                 />
                 <SettingField
                   label="Sent history"
-                  description="Record of what Silo already notified about."
+                  description="Record of what Omnimedia already notified about."
                   unit="days"
                   type="number"
                   value={numberValue("notifications.retention.event_days", "30")}

@@ -77,7 +77,7 @@ export function ServerStep() {
             description={
               proxiesManaged
                 ? "Set by SILO_TRUSTED_PROXIES in the environment."
-                : "Silo reads the real client address from these proxy ranges. Leave blank to trust private networks only."
+                : "Omnimedia reads the real client address from these proxy ranges. Leave blank to trust private networks only."
             }
             hint="172.16.0.0/12, 203.0.113.7/32"
             value={form.getValue("clientip.trusted_proxies")}

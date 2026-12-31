@@ -239,7 +239,7 @@ describe("InfrastructureSettings", () => {
     expect(screen.getByRole("dialog", { name: "Change artwork storage" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Target" })).not.toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Target" })).toHaveTextContent(
-      "Local disk (default Silo behavior)",
+      "Local disk (default Omnimedia behavior)",
     );
     expect(screen.queryByText("Configured S3 location")).not.toBeInTheDocument();
     serverStatus.current = undefined;
@@ -524,7 +524,7 @@ describe("InfrastructureSettings", () => {
 
     const markup = renderToStaticMarkup(<InfrastructureSettings />);
 
-    expect(markup).toContain("Silo records a configured private bucket at startup");
+    expect(markup).toContain("Omnimedia records a configured private bucket at startup");
     expect(markup).not.toContain("The first artwork write records the storage layout");
   });
 

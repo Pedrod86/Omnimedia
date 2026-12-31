@@ -90,7 +90,7 @@ const TRANSCRIPTION_PRESETS = [
     id: "self-hosted",
     label: "Self-hosted",
     description:
-      "Speaches or faster-whisper on your network. Replace the hostname with one reachable from the Silo container.",
+      "Speaches or faster-whisper on your network. Replace the hostname with one reachable from the Omnimedia container.",
     baseUrl: "http://speaches:8000",
     model: "deepdml/faster-whisper-large-v3-turbo-ct2",
   },
@@ -514,8 +514,8 @@ function SpeechModelTile({
         test={test}
       />
       <p className="text-muted-foreground mt-2 text-xs">
-        Use a host the Silo container can reach;<code className="mx-1">localhost</code>is Silo
-        itself.
+        Use a host the Omnimedia container can reach;<code className="mx-1">localhost</code>is
+        Omnimedia itself.
       </p>
       <PendingSaveNote dirty={dirty} />
     </ProviderTile>

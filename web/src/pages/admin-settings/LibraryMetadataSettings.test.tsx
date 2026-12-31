@@ -199,7 +199,7 @@ describe("LibraryMetadataSettings", () => {
 
     expect(text(rendered)).toContain("Real-time monitoring");
     expect(text(rendered)).toContain(
-      "Scan automatically when files in library folders change. Silo scans only what changed, usually within seconds. Works on local disks; network shares (NFS, SMB) aren't supported. Libraries can opt out individually.",
+      "Scan automatically when files in library folders change. Omnimedia scans only what changed, usually within seconds. Works on local disks; network shares (NFS, SMB) aren't supported. Libraries can opt out individually.",
     );
     expect(toggleDisabled(rendered, "Real-time monitoring")).toBe(false);
     expect(toggleChecked(rendered, "Real-time monitoring")).toBe(true);
@@ -349,12 +349,12 @@ describe("LibraryMetadataSettings", () => {
   it("explains that playback detects only the kinds online providers lack", () => {
     const rendered = text(render({ "markers.mode": "both" }));
     expect(rendered).toContain(
-      "Silo skips local detection of an intro or credits when an online one is saved in your library.",
+      "Omnimedia skips local detection of an intro or credits when an online one is saved in your library.",
     );
     expect(rendered).toContain(
-      "Silo detects only the intro or credits online providers don't have",
+      "Omnimedia detects only the intro or credits online providers don't have",
     );
-    expect(rendered).toContain("How many seasons or movies Silo analyzes at once");
+    expect(rendered).toContain("How many seasons or movies Omnimedia analyzes at once");
   });
 
   it("says it once for a group where every field needs a restart", () => {

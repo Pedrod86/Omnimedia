@@ -30,7 +30,7 @@ export function ConnectStep() {
     >
       <StepSection
         title="Jellyfin-compatible apps"
-        caption="Infuse, Findroid, VidHub, Swiftfin, and others sign in and play through Silo's compatibility API."
+        caption="Infuse, Findroid, VidHub, Swiftfin, and others sign in and play through Omnimedia's compatibility API."
       >
         <SettingField
           label="Answer Jellyfin apps"

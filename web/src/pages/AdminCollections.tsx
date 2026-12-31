@@ -209,7 +209,7 @@ export default function AdminCollections() {
     !hasRegularBoardGroups;
   const selectedLibrary = libraries.find((library) => library.id === selectedLibraryId) ?? null;
   const collectionDeletionNotice =
-    "Silo will keep collections that are still used by home or library sections. This action cannot be undone.";
+    "Omnimedia will keep collections that are still used by home or library sections. This action cannot be undone.";
   const deleteAllDescription = selectedLibrary
     ? `Delete all ${deleteSnapshots.length} collections shown for ${selectedLibrary.name}? Shared collections will also be removed from their other libraries. ${collectionDeletionNotice}`
     : `Delete all ${deleteSnapshots.length} server collections? ${collectionDeletionNotice}`;

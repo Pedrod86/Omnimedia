@@ -211,7 +211,7 @@ export default function LibraryMetadataSettings() {
           <SettingField
             label="Real-time monitoring"
             type="toggle"
-            description="Scan automatically when files in library folders change. Silo scans only what changed, usually within seconds. Works on local disks; network shares (NFS, SMB) aren't supported. Libraries can opt out individually."
+            description="Scan automatically when files in library folders change. Omnimedia scans only what changed, usually within seconds. Works on local disks; network shares (NFS, SMB) aren't supported. Libraries can opt out individually."
             value={form.getValue(REALTIME_MONITORING_KEY) || "true"}
             onChange={(value) => form.setValue(REALTIME_MONITORING_KEY, value)}
             restartRequired={restartKeys.has(REALTIME_MONITORING_KEY)}
@@ -224,7 +224,7 @@ export default function LibraryMetadataSettings() {
             <SettingField
               label="Scanner workers"
               type="number"
-              description="How many files Silo reads at once."
+              description="How many files Omnimedia reads at once."
               value={form.getValue("scanner.workers")}
               onChange={(value) => form.setValue("scanner.workers", value)}
               restartRequired={restartKeys.has("scanner.workers")}
@@ -232,7 +232,7 @@ export default function LibraryMetadataSettings() {
             <SettingField
               label="Image encoding workers"
               type="number"
-              description="How many artwork images Silo encodes at once. 0 uses one per CPU core."
+              description="How many artwork images Omnimedia encodes at once. 0 uses one per CPU core."
               value={form.getValue("metadata.image_workers")}
               onChange={(value) => form.setValue("metadata.image_workers", value)}
               restartRequired={restartKeys.has("metadata.image_workers")}
@@ -240,7 +240,7 @@ export default function LibraryMetadataSettings() {
             <SettingField
               label="Matcher workers"
               type="number"
-              description="How many items Silo looks up at once."
+              description="How many items Omnimedia looks up at once."
               value={form.getValue("matcher.workers")}
               onChange={(value) => form.setValue("matcher.workers", value)}
               restartRequired={restartKeys.has("matcher.workers")}
@@ -278,7 +278,7 @@ export default function LibraryMetadataSettings() {
           <SettingField
             label="Marker source"
             type="select"
-            description="Online markers take priority. Silo skips local detection of an intro or credits when an online one is saved in your library. Local detection uses CPU."
+            description="Online markers take priority. Omnimedia skips local detection of an intro or credits when an online one is saved in your library. Local detection uses CPU."
             className="[&_[data-slot=select-trigger]]:h-auto [&_[data-slot=select-trigger]]:min-h-9 [&_[data-slot=select-value]]:line-clamp-none [&_[data-slot=select-value]]:text-left [&_[data-slot=select-value]]:whitespace-normal"
             options={[
               { value: "off", label: "Off" },
@@ -318,7 +318,7 @@ export default function LibraryMetadataSettings() {
               type="select"
               description={
                 onlineMarkerStorage === "stored"
-                  ? "Silo saves markers from enabled providers such as TheIntroDB. The Sync online markers task fetches missing markers and refreshes saved markers daily at 03:00 (server time) by default."
+                  ? "Omnimedia saves markers from enabled providers such as TheIntroDB. The Sync online markers task fetches missing markers and refreshes saved markers daily at 03:00 (server time) by default."
                   : "Fetch markers when needed without saving them to your library. Scheduled online sync is disabled."
               }
               options={[
@@ -341,7 +341,7 @@ export default function LibraryMetadataSettings() {
               description={
                 onlineMarkersEnabled
                   ? markerMode === "both"
-                    ? "Check online first when playback starts. Silo detects only the intro or credits online providers don't have, using this server's CPU."
+                    ? "Check online first when playback starts. Omnimedia detects only the intro or credits online providers don't have, using this server's CPU."
                     : "Check online for missing or outdated markers when playback starts."
                   : "Detect missing markers when playback starts. Local analysis uses CPU."
               }
@@ -355,7 +355,7 @@ export default function LibraryMetadataSettings() {
             <SettingField
               label="Detection workers"
               type="number"
-              description="How many seasons or movies Silo analyzes at once, each with its own ffmpeg process. Defaults to 1. Raise it to finish a large library sooner if your storage and CPU have room."
+              description="How many seasons or movies Omnimedia analyzes at once, each with its own ffmpeg process. Defaults to 1. Raise it to finish a large library sooner if your storage and CPU have room."
               value={form.getValue("markers.detection_workers")}
               onChange={(value) => form.setValue("markers.detection_workers", value)}
               restartRequired={restartKeys.has("markers.detection_workers")}
@@ -421,7 +421,7 @@ export default function LibraryMetadataSettings() {
                   label="Index name prefix"
                   value={form.getValue("catalog.search.meilisearch.index") || "silo_media_items"}
                   onChange={(value) => form.setValue("catalog.search.meilisearch.index", value)}
-                  description="Only needed when Silo servers share one Meilisearch."
+                  description="Only needed when Omnimedia servers share one Meilisearch."
                   disabled={!meiliEnabled}
                   restartRequired={restartKeys.has("catalog.search.meilisearch.index")}
                 />
@@ -473,9 +473,9 @@ export default function LibraryMetadataSettings() {
                   status={
                     enablingSemanticSearch ? (
                       <SettingFieldStatus tone="warn">
-                        Enabling this changes the index format. After you save and restart, Silo
-                        rebuilds the index automatically. Keyword search stays available while it
-                        rebuilds.
+                        Enabling this changes the index format. After you save and restart,
+                        Omnimedia rebuilds the index automatically. Keyword search stays available
+                        while it rebuilds.
                       </SettingFieldStatus>
                     ) : undefined
                   }

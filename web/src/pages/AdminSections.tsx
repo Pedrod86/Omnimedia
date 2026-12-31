@@ -477,7 +477,7 @@ export default function AdminSections() {
   const selectedLibraryName = librariesList.find((library) => library.id === activeLibraryId)?.name;
   const sectionScopeLabel = isHomeScope ? "home" : `${selectedLibraryName ?? "library"} library`;
   const sectionDeletionNotice =
-    "Silo will also try to remove section-managed collections that are no longer referenced. This action cannot be undone.";
+    "Omnimedia will also try to remove section-managed collections that are no longer referenced. This action cannot be undone.";
   const deleteProgressLabel = `Deleting ${deleteSectionsMutation.progress?.completed ?? 0} of ${deleteSectionsMutation.progress?.total ?? deleteTargets.length} sections`;
 
   function handleDeleteCapturedSections() {

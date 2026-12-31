@@ -565,7 +565,7 @@ function WatchPagePlayer({
               {session.errorTitle ?? "Playback unavailable"}
             </p>
             <p className="text-sm text-white/60">
-              {session.error ?? "Silo could not start playback."}
+              {session.error ?? "Omnimedia could not start playback."}
             </p>
           </div>
           <button

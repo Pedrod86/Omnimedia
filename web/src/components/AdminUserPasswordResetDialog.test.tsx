@@ -86,7 +86,9 @@ it("points to General settings while no public URL is set", () => {
   mount({ emailAvailable: false, linkAvailable: false });
   expect(screen.getByRole("button", { name: "Create link to share" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Email reset link" })).toBeDisabled();
-  expect(screen.getByText(/Set the Silo public URL to create reset links/)).toBeInTheDocument();
+  expect(
+    screen.getByText(/Set the Omnimedia public URL to create reset links/),
+  ).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /General settings/ })).toHaveAttribute(
     "href",
     "/admin/settings/general",

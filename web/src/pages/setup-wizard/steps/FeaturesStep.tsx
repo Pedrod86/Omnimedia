@@ -146,7 +146,7 @@ export function FeaturesStep() {
             type="select"
             description={
               onlineMarkerStorage === "stored"
-                ? "Silo saves markers from enabled providers such as TheIntroDB. The Sync online markers task fetches missing markers and refreshes saved markers daily at 03:00 (server time) by default."
+                ? "Omnimedia saves markers from enabled providers such as TheIntroDB. The Sync online markers task fetches missing markers and refreshes saved markers daily at 03:00 (server time) by default."
                 : "Fetch markers when needed without saving them to your library. Scheduled online sync is disabled."
             }
             options={[

@@ -15,40 +15,24 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Silo-Server/silo-server/releases"><img alt="Latest GitHub release" src="https://img.shields.io/github/v/release/Silo-Server/silo-server?include_prereleases&amp;sort=semver&amp;display_name=tag&amp;style=flat-square&amp;label=release"></a>
-  <a href="https://github.com/orgs/Silo-Server/packages/container/package/silo-server"><img alt="Container image on GHCR" src="https://img.shields.io/badge/container-GHCR-2496ED?style=flat-square&amp;logo=docker&amp;logoColor=white"></a>
-  <a href="https://github.com/Silo-Server/silo-server/actions/workflows/ci.yml"><img alt="Continuous integration" src="https://img.shields.io/github/actions/workflow/status/Silo-Server/silo-server/ci.yml?branch=main&amp;style=flat-square&amp;label=CI"></a>
-  <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&amp;logo=go&amp;logoColor=white">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&amp;logo=react&amp;logoColor=white">
+  <a href="https://github.com/Pedrod86/Omnimedia/actions/workflows/ci.yml"><img alt="Continuous integration" src="https://img.shields.io/github/actions/workflow/status/Pedrod86/Omnimedia/ci.yml?branch=main&amp;style=flat-square&amp;label=CI"></a>
   <a href="LICENSE"><img alt="AGPL-3.0-or-later license" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-555555?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a>
-  · <a href="https://siloserver.org/docs">Documentation</a>
-  · <a href="docs/release-versioning.md">Builds &amp; releases</a>
-  · <a href="https://discord.gg/siloserver">Discord</a>
-  · <a href="#supporting-silo">Support Silo</a>
-  · <a href="CONTRIBUTING.md">Contributing</a>
+  <a href="#install-omnimedia">Install Omnimedia</a>
+  · <a href="#install-omniplay">Install Omniplay</a>
+  · <a href="#plugins">Plugins</a>
+  · <a href="https://siloserver.org/docs">Silo's documentation</a>
 </p>
 
 ---
 
 > [!WARNING]
-> Silo is pre-release. APIs, configuration, and database migrations may change
-> before the first stable release. Back up your deployment before updating.
+> Omnimedia is built on Silo, which is pre-release. APIs, configuration, and
+> database migrations may change. Back up your deployment before updating.
 
-## 1.0 release scope
-
-The [1.0 milestone](https://siloserver.org/milestone/1.0/) covers movies and
-series. Audiobooks, ebooks, and Audiobookshelf compatibility keep working as
-they do today and are labeled **beta**: they are outside the 1.0 support
-promise and will be replaced by a consolidated Books effort with no assigned
-release date. The broader capabilities below include those beta
-implementations, not a promise that every media type is supported in 1.0.
-Existing library data is preserved when upgrading.
-
-## What Silo does
+## What Omnimedia does
 
 <table>
   <tr>
@@ -89,14 +73,32 @@ Existing library data is preserved when upgrading.
   </tr>
 </table>
 
-## Quick start
+## Install Omnimedia
 
-Requires Docker Compose 2.24 or newer. The default stack runs Silo, PostgreSQL
-with pgvector, and Redis.
+There are two ways to run it. Most people with a Silo server elsewhere want the first.
+
+### In front of an existing Silo server
+
+For an Ubuntu VPS. Omnimedia's screens run on the VPS and everything behind them comes live from your Silo server, so no videos, posters or library lists are stored on the VPS. You need Silo's web address and, for HTTPS, a domain whose A record points at the VPS.
 
 ```sh
-git clone https://github.com/Silo-Server/silo-server.git
-cd silo-server
+curl -fsSL https://raw.githubusercontent.com/Pedrod86/Omnimedia/main/install.sh -o install.sh
+sudo PASS_UI=omnimedia bash install.sh
+```
+
+It asks for the Silo address and your domain, then prints the address to open. The build needs about 3 GB of free memory and disk for a few minutes.
+
+- **Update:** run the same two commands again.
+- **Existing Caddy settings:** the installer writes `/etc/caddy/Caddyfile`. If you added sites to that file yourself, back it up first and put them back afterwards.
+- **What Silo sees:** only the VPS's address, never a viewer's. Silo's limits on sign-ins per address are therefore shared by everyone who connects this way.
+
+### As a full server
+
+Requires Docker Compose 2.24 or newer. This runs Omnimedia, PostgreSQL with pgvector, and Redis, with your own media.
+
+```sh
+git clone https://github.com/Pedrod86/Omnimedia.git
+cd Omnimedia
 cp .env.example .env
 chmod 600 .env
 printf '\nPOSTGRES_PASSWORD=%s\nSECRET_KEY=%s\n' \
@@ -109,19 +111,34 @@ Set `MEDIA_ROOT` in `.env` to the absolute path of your media, then:
 docker compose up -d
 ```
 
-Open <http://localhost:8090> and complete onboarding.
+Open <http://localhost:8090> and finish the setup. Keep a safe copy of `SECRET_KEY`: saved passwords and keys can't be read without it. Silo's [user manual](https://siloserver.org/docs) covers storage, GPU acceleration, backups and updates, and applies here too.
 
-The [user manual](https://siloserver.org/docs) covers the rest, starting with
-[installation](https://siloserver.org/docs/install): backing up `SECRET_KEY`,
-storage, GPU acceleration, Meilisearch, external PostgreSQL and Redis,
-transcode nodes, PostgreSQL tuning, backups, and updates.
+## Install Omniplay
 
-## Builds and releases
+Omniplay is the phone and TV app. Get it from its [latest release](https://github.com/Pedrod86/silo-android/releases/latest): the **phone** file for phones and tablets, the **tv** file for Android TV, Google TV and Fire TV.
 
-Until the first release, default-branch images carry an ordered `build-N` tag
-and a short commit SHA alongside `latest`. Build numbers order published images;
-they are not release versions. [Release versioning](docs/release-versioning.md)
-defines each tag and the SemVer contract.
+If you used `install.sh`, your own address has short links for it:
+
+| Device | Open in the browser or Downloader |
+|---|---|
+| Phone or tablet | `https://your-domain/phone` |
+| Android TV, Google TV, Fire TV | `https://your-domain/tv` |
+
+Then open Omniplay, enter your server's address, and sign in. Full steps are in the [Omniplay README](https://github.com/Pedrod86/silo-android#install-omniplay).
+
+## Plugins
+
+Upload a plugin's zip in **Admin → Plugins**. Each link has the setup steps.
+
+| Plugin | What it adds |
+|---|---|
+| [Xtream IPTV](https://github.com/Pedrod86/silo-plugin-xtream) | Live TV, films and series from your IPTV provider |
+| [AIOStreams](https://github.com/Pedrod86/silo-plugin-aiostreams) | Search and play from your own AIOStreams setup |
+| [Sports Hub](https://github.com/Pedrod86/Sports-results) | Fixtures, results, live scores and news |
+| [Book Lookup](https://github.com/Pedrod86/silo-plugin-booklookup) | Ebook and audiobook details from several sources |
+| [AI Assistant](https://github.com/Pedrod86/silo-plugin-ai) | Chat with Claude about your library |
+| [TorBox Setup](https://github.com/Pedrod86/Pedrod86-silo-plugin-debrid) | Play from your debrid accounts |
+| [Transcode Notifier](https://github.com/Pedrod86/silo-plugin-transcode-notify) | Tells viewers when their stream is transcoding |
 
 ## Documentation
 
@@ -129,40 +146,13 @@ defines each tag and the SemVer contract.
 - [Development guide](DEVELOPMENT.md) — source setup, builds, tests, migrations
 - [Settings API](docs/settings-api.md), [Downloads API](docs/downloads-api.md), and [Apple Push Display Token](docs/notifications-push-api.md) — client contracts
 
-## Community and contributions
+## Silo
 
-Questions and discussion: [Discord](https://discord.gg/siloserver).
-Bugs, install problems, and performance issues: the
-[GitHub issue forms](https://github.com/Silo-Server/silo-server/issues/new/choose),
-which ask for reproduction steps and raw logs.
-
-Native clients are developed in
-[`silo-apple`](https://github.com/Silo-Server/silo-apple) and
-[`silo-android`](https://github.com/Silo-Server/silo-android). Client-visible
-API, authentication, playback, or metadata changes should consider both.
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Features,
-API changes, migrations, and behavior changes should start as an issue.
-
-## Supporting Silo
-
-Silo is developed in spare time and funded out of pocket, and will stay free and
-open source. [GitHub Sponsors](https://github.com/sponsors/quick104) covers AI
-development tooling (Claude, Codex), push-notification relay infrastructure, and
-future project costs. Bug reports, code, and documentation help just as much.
-
-Code review is supported by [Macroscope](https://macroscope.com) through its
-open source program.
-
-<p>
-  <a href="https://macroscope.com">
-    <img alt="Sponsored by Macroscope" src="assets/macroscope-banner.png" width="400">
-  </a>
-</p>
+Omnimedia exists because of the work of the [Silo](https://github.com/Silo-Server/silo-server) team. If it is useful to you, please support them through [GitHub Sponsors](https://github.com/sponsors/quick104). Report problems with Omnimedia here, not to Silo.
 
 ## License and trademarks
 
-Silo's source code is licensed under the
+Omnimedia and Silo's source code are licensed under the
 **GNU Affero General Public License v3.0 or later** (`AGPL-3.0-or-later`). See
 [LICENSE](LICENSE).
 

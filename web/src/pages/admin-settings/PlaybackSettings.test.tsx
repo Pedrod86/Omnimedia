@@ -197,14 +197,14 @@ describe("PlaybackSettings node routing", () => {
     expect(form.save).not.toHaveBeenCalled();
   });
 
-  it("labels the built-in routing policy as Silo Defaults", () => {
+  it("labels the built-in routing policy as Omnimedia Defaults", () => {
     useSettingsFormMock.mockReturnValue(
       makeForm({ "playback.hw_accel": "none", ...defaultRouting }),
     );
 
     render(<PlaybackSettings />);
 
-    expect(screen.getByRole("button", { name: "Silo Defaults" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Omnimedia Defaults" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Standard cluster" })).not.toBeInTheDocument();
     expect(screen.queryByText("Custom")).not.toBeInTheDocument();
   });

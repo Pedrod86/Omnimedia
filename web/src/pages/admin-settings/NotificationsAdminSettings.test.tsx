@@ -207,7 +207,7 @@ describe("NotificationsAdminSettings", () => {
     expect(screen.getByText("Deployment ID")).toBeInTheDocument();
     expect(screen.getByText("Rotate credential")).toBeInTheDocument();
     expect(screen.getByText("Credential: cap_v1_test")).toBeInTheDocument();
-    expect(screen.getByText(/Silo renews automatically/)).toBeInTheDocument();
+    expect(screen.getByText(/Omnimedia renews automatically/)).toBeInTheDocument();
     expect(screen.queryByText("Relay API Key")).not.toBeInTheDocument();
     expect(screen.queryByText("Smoke Test Profile ID")).not.toBeInTheDocument();
     expect(screen.queryByText("Server Device ID")).not.toBeInTheDocument();

@@ -159,7 +159,7 @@ const ROUTING_FIELDS: readonly RoutingField[] = [
 
 const ROUTING_PRESETS = {
   standard: {
-    label: "Silo Defaults",
+    label: "Omnimedia Defaults",
     values: {
       "playback.routing.direct_play_egress": "prefer_proxy",
       "playback.routing.remux_execution": "prefer_transcode",
@@ -317,7 +317,7 @@ export default function PlaybackSettings() {
           <SettingField
             label="Video transcoding"
             type="toggle"
-            description="Off never re-encodes video. Silo still repackages files and converts audio for devices that need it."
+            description="Off never re-encodes video. Omnimedia still repackages files and converts audio for devices that need it."
             value={form.getValue("playback.transcode_enabled")}
             onChange={(v) => form.setValue("playback.transcode_enabled", v)}
             restartRequired={restartKeys.has("playback.transcode_enabled")}

@@ -74,7 +74,7 @@ export default function GeneralSettings() {
 
         <FieldGroup label="Network">
           <SettingField
-            label="Silo public URL"
+            label="Omnimedia public URL"
             settingKey="server.public_url"
             dirty={form.isDirty("server.public_url")}
             description="The HTTPS address users open. Used for websocket origins and links in email notifications."
