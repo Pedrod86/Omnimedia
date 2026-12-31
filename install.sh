@@ -2,6 +2,8 @@
 # Silo pass-through installer, for Ubuntu. By Pedrod86.
 # People open this server's address and get your Silo server, live.
 # Nothing is copied: no videos, posters or library lists are kept here.
+# Silo only sees this server's IP address, so its limits on sign-ins and requests
+# per address are shared by everyone who comes through here.
 # Safe to run again, for example to change the Silo address or add a domain.
 #
 # PASS_UI=omnimedia shows Omnimedia's own screens (Save to Home and so on) while
@@ -284,6 +286,14 @@ $ui_block
 			header_up Host {upstream_hostport}
 			header_up -X-Forwarded-Host
 			header_up -X-Forwarded-Proto
+			# Silo sees this server's address for everyone, never a viewer's own.
+			header_up -X-Forwarded-For
+			header_up -X-Real-IP
+			header_up -Forwarded
+			header_up -Via
+			header_up -CF-Connecting-IP
+			header_up -True-Client-IP
+			header_up -X-Client-IP
 			header_down Location "^$url_re(/.*)?\$" "\$1"
 			$cookie
 		}
