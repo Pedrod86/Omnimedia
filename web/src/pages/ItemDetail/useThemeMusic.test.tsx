@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   profile: { id: "p1" },
   proof: "pin-1",
   enabled: true,
+  source: "profile",
   requests: [] as string[],
   bodies: [] as unknown[],
   grant: undefined as Promise<{ url: string }> | undefined,
@@ -25,7 +26,7 @@ vi.mock("@/hooks/useCarouselEmbla", () => ({
 vi.mock("@/hooks/queries/settingValues", () => ({
   useEffectiveSettings: () => ({
     data: {
-      "ui.theme_music_enabled": { value: state.enabled },
+      "ui.theme_music_enabled": { value: state.enabled, source: state.source },
       "ui.theme_music_loop": { value: false },
     },
   }),
@@ -58,6 +59,7 @@ beforeEach(() => {
   state.profile = { id: "p1" };
   state.proof = "pin-1";
   state.enabled = true;
+  state.source = "profile";
   state.requests = [];
   state.bodies = [];
   state.grant = undefined;
@@ -195,7 +197,15 @@ it("uses renewed PIN proof and stops immediately on a profile switch", async () 
   unmount();
 });
 
-it("remains opt-in and suppresses theme music after other media starts", async () => {
+it("plays until the viewer turns it off", async () => {
+  state.enabled = false;
+  state.source = "default";
+  const { unmount } = renderHook(() => useThemeMusic(item("movie"), false), { wrapper });
+  await waitFor(() => expect(elements).toHaveLength(1));
+  unmount();
+});
+
+it("stays off when turned off and suppresses theme music after other media starts", async () => {
   state.enabled = false;
   const { rerender, unmount } = renderHook(({ detail }) => useThemeMusic(detail, false), {
     wrapper,

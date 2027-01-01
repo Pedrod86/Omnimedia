@@ -1,5 +1,16 @@
 export const THEME_MUSIC_INTERRUPT_EVENT = "silo:theme-music-interrupt";
 
+/**
+ * Omnimedia: theme music is on until the viewer turns it off, as in Omniplay.
+ * Silo's own default is off, so a value nobody chose counts as on.
+ */
+export function themeMusicEnabled(
+  setting: { value?: unknown; source?: string } | undefined,
+): boolean {
+  if (!setting) return false;
+  return setting.source === "default" || setting.value === true;
+}
+
 export interface ThemeTrack {
   id: string;
 }

@@ -1,3 +1,4 @@
+import OnlineTheme from "./OnlineTheme";
 import { useThemeMusic } from "./useThemeMusic";
 import { useEffect, useState } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router";
@@ -203,6 +204,24 @@ function ItemUnavailable({ libraryId }: { libraryId?: number }) {
 }
 
 export default function ItemDetail() {
+  const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const libraryId = parseOptionalLibraryId(searchParams.get("libraryId"));
+  const { data: item, isLoading, error } = useCatalogItemDetail(id, libraryId);
+  // Outside the page content, so a show's theme carries on into its seasons.
+  return (
+    <>
+      <ItemDetailContent />
+      <OnlineTheme
+        item={isNotFoundProblem(error) ? undefined : item}
+        loading={isLoading}
+        libraryId={libraryId}
+      />
+    </>
+  );
+}
+
+function ItemDetailContent() {
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const libraryId = parseOptionalLibraryId(searchParams.get("libraryId"));

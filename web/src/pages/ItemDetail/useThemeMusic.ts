@@ -6,25 +6,42 @@ import { v2 } from "@/api/v2/request";
 import { useOptionalAuth } from "@/hooks/useAuth";
 import { useEffectiveSettings } from "@/hooks/queries/settingValues";
 import { SETTING_KEYS } from "@/lib/settingsContract";
-import { THEME_MUSIC_INTERRUPT_EVENT, ThemeMusic, themeAudioFormats } from "@/lib/themeMusic";
+import {
+  THEME_MUSIC_INTERRUPT_EVENT,
+  ThemeMusic,
+  themeAudioFormats,
+  themeMusicEnabled,
+} from "@/lib/themeMusic";
 import { WatchPlaybackControllerContext } from "@/playback/watchPlaybackContext";
 import { useAudiobookPlaybackController } from "@/pages/audiobooks/player/audiobookPlaybackContext";
 
 const keys = [SETTING_KEYS.UI_THEME_MUSIC_ENABLED, SETTING_KEYS.UI_THEME_MUSIC_LOOP];
 
+/** Whether the title, or the show it belongs to, has theme audio on the server. */
+export function hasOwnTheme(item: ItemDetail | undefined): boolean {
+  return (item?.themes?.items.length ?? 0) > 0;
+}
+
+/** The viewer's theme music settings, and whether something else is playing. */
+export function useThemeMusicState() {
+  const { data: settings } = useEffectiveSettings({ keys });
+  const watch = useContext(WatchPlaybackControllerContext);
+  const audiobook = useAudiobookPlaybackController();
+  return {
+    enabled: themeMusicEnabled(settings?.[SETTING_KEYS.UI_THEME_MUSIC_ENABLED]),
+    loop: settings?.[SETTING_KEYS.UI_THEME_MUSIC_LOOP]?.value === true,
+    playing: Boolean(watch?.state.request || audiobook?.activeRequest),
+  };
+}
+
 export function useThemeMusic(item: ItemDetail | undefined, loading: boolean) {
   const auth = useOptionalAuth();
   const authority = `${auth?.user?.id ?? ""}:${auth?.profile?.id ?? ""}`;
-  const { data: settings } = useEffectiveSettings({ keys });
-  const enabled = settings?.[SETTING_KEYS.UI_THEME_MUSIC_ENABLED]?.value === true;
-  const loop = settings?.[SETTING_KEYS.UI_THEME_MUSIC_LOOP]?.value === true;
-  const watch = useContext(WatchPlaybackControllerContext);
-  const audiobook = useAudiobookPlaybackController();
-  const playing = Boolean(watch?.state.request || audiobook?.activeRequest);
+  const { enabled, loop, playing } = useThemeMusicState();
   const capability = useQuery({
     queryKey: ["theme-songs-capability", authority],
     queryFn: ({ signal }) => v2("GET /api/v2/catalog/themes/capabilities", { signal }),
-    enabled: enabled && Boolean(auth?.profile),
+    enabled: enabled && Boolean(auth?.profile) && hasOwnTheme(item),
     staleTime: 60_000,
   });
   const player = useRef<ThemeMusic | null>(null);

@@ -27,6 +27,7 @@ import {
 } from "@/hooks/queries/settingValues";
 import { useAutoPlayNextSetting } from "@/hooks/queries/autoPlayNext";
 import { useSeekPreferences } from "@/hooks/queries/seekPreferences";
+import { themeMusicEnabled } from "@/lib/themeMusic";
 import { setPlayerClockEnabled, usePlayerClock } from "@/lib/playerClock";
 import type { SeekDirection } from "@/lib/seekIntervals";
 import { useProfileDefaultWriter } from "@/hooks/queries/profileDefaults";
@@ -539,11 +540,11 @@ export default function PlaybackSettings() {
         {supportsThemeMusic ? (
           <SettingRow
             label={SETTING_DEFINITIONS[SETTING_KEYS.UI_THEME_MUSIC_ENABLED].label}
-            description={SETTING_DEFINITIONS[SETTING_KEYS.UI_THEME_MUSIC_ENABLED].description}
+            description="Play a film's or show's theme while its page is open. If it has no theme of its own, a small YouTube player plays one when there is one online."
             control={(id) => (
               <Switch
                 id={id}
-                checked={read<boolean>(SETTING_KEYS.UI_THEME_MUSIC_ENABLED)}
+                checked={themeMusicEnabled(effective?.[SETTING_KEYS.UI_THEME_MUSIC_ENABLED])}
                 disabled={pending || effectivePending || effectiveError}
                 onCheckedChange={(value) => saveValue(SETTING_KEYS.UI_THEME_MUSIC_ENABLED, value)}
               />

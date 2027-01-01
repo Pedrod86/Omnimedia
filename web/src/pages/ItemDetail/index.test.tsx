@@ -38,6 +38,7 @@ vi.mock("@/hooks/useShowAdvisoryAge", () => ({
   useShowAdvisoryAge: () => false,
 }));
 vi.mock("./useThemeMusic", () => ({ useThemeMusic: vi.fn() }));
+vi.mock("./OnlineTheme", () => ({ default: () => null }));
 
 vi.mock("sonner", () => ({
   toast: {
