@@ -1,10 +1,12 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
 import { decodeThumbhash } from "@/lib/thumbhash";
 import { imageIdentity, useImageLoaded } from "@/hooks/useImageLoaded";
 
 import "./detailLayout.css";
 import DetailOverview from "./components/DetailOverview";
 import DetailTitle from "./DetailTitle";
+import ThemeVideo from "./ThemeVideo";
+import { OnlineThemeContext } from "./useOnlineTheme";
 
 interface DetailHeroProps {
   title: string;
@@ -66,6 +68,7 @@ export default function DetailHero({
   variant = "full",
   topNav,
 }: DetailHeroProps) {
+  const theme = useContext(OnlineThemeContext);
   const {
     loaded: backdropLoaded,
     onLoad: onBackdropLoad,
@@ -162,16 +165,25 @@ export default function DetailHero({
       >
         <div
           className={`grid gap-8 ${
-            !isCompact && aside ? "lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end" : ""
+            theme
+              ? "lg:grid-cols-[minmax(0,1fr)_clamp(300px,34vw,680px)] lg:items-center"
+              : !isCompact && aside
+                ? "lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end"
+                : ""
           }`}
         >
+          {theme && (
+            <div className="min-w-0 lg:order-last">
+              <ThemeVideo key={theme.videoId} theme={theme} />
+            </div>
+          )}
           <div
             className={`detail-hero-primary-content flex flex-col gap-6 ${!hidePoster ? "lg:flex-row lg:items-end" : ""}`}
           >
             {/* Poster */}
             {!hidePoster && (
               <div
-                className={`media-card-image border-border/20 relative border shadow-[var(--shadow-md)] ${posterSizeClass}`}
+                className={`media-card-image border-border/20 relative border shadow-[var(--shadow-md)] ${posterSizeClass} ${theme ? "max-2xl:hidden" : ""}`}
               >
                 {posterUrl ? (
                   <>
@@ -314,7 +326,7 @@ export default function DetailHero({
             </div>
           </div>
 
-          {!isCompact && aside && <div className="lg:justify-self-end">{aside}</div>}
+          {!isCompact && aside && !theme && <div className="lg:justify-self-end">{aside}</div>}
         </div>
       </div>
     </section>

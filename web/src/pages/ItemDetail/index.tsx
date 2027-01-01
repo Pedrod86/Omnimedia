@@ -1,4 +1,4 @@
-import OnlineTheme from "./OnlineTheme";
+import { OnlineThemeContext, useOnlineTheme } from "./useOnlineTheme";
 import { useThemeMusic } from "./useThemeMusic";
 import { useEffect, useState } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router";
@@ -208,16 +208,11 @@ export default function ItemDetail() {
   const [searchParams] = useSearchParams();
   const libraryId = parseOptionalLibraryId(searchParams.get("libraryId"));
   const { data: item, isLoading, error } = useCatalogItemDetail(id, libraryId);
-  // Outside the page content, so a show's theme carries on into its seasons.
+  const theme = useOnlineTheme(isNotFoundProblem(error) ? undefined : item, isLoading, libraryId);
   return (
-    <>
+    <OnlineThemeContext value={theme}>
       <ItemDetailContent />
-      <OnlineTheme
-        item={isNotFoundProblem(error) ? undefined : item}
-        loading={isLoading}
-        libraryId={libraryId}
-      />
-    </>
+    </OnlineThemeContext>
   );
 }
 

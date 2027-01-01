@@ -52,14 +52,24 @@ export async function fetchOnlineTheme(
 }
 
 /** The embedded player's address for one theme. */
-export function themePlayerUrl(videoId: string, loop: boolean, origin: string): string {
+export function themePlayerUrl(
+  videoId: string,
+  loop: boolean,
+  origin: string,
+  startSeconds = 0,
+): string {
   const params = new URLSearchParams({
     autoplay: "1",
     playsinline: "1",
     enablejsapi: "1",
+    // The banner shows the picture alone; a click still pauses and resumes it.
+    controls: "0",
+    disablekb: "1",
+    iv_load_policy: "3",
     rel: "0",
     origin,
   });
+  if (startSeconds >= 1) params.set("start", String(Math.floor(startSeconds)));
   if (loop) {
     // YouTube repeats a single video only when it is also the playlist.
     params.set("loop", "1");

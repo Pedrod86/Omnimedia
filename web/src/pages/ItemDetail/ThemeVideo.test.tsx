@@ -4,7 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ItemDetail } from "@/api/types";
 import { themePlayerUrl, themeVideoId, YOUTUBE_PLAYER_ORIGIN } from "@/lib/onlineTheme";
 import { THEME_MUSIC_INTERRUPT_EVENT } from "@/lib/themeMusic";
-import OnlineTheme from "./OnlineTheme";
+import ThemeVideo from "./ThemeVideo";
+import { useOnlineTheme } from "./useOnlineTheme";
 
 const state = vi.hoisted(() => ({ value: false, source: "default", series: undefined as unknown }));
 vi.mock("@/hooks/useAuth", () => ({ useOptionalAuth: () => null }));
@@ -39,11 +40,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+function Banner({ item, loading }: { item: ItemDetail | undefined; loading: boolean }) {
+  const theme = useOnlineTheme(item, loading, undefined);
+  return theme && <ThemeVideo key={theme.videoId} theme={theme} />;
+}
+
 function open(item: ItemDetail | undefined) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const tree = (next: ItemDetail | undefined, loading = false) => (
     <QueryClientProvider client={client}>
-      <OnlineTheme item={next} loading={loading} libraryId={undefined} />
+      <Banner item={next} loading={loading} />
     </QueryClientProvider>
   );
   const view = render(tree(item));
@@ -56,7 +62,7 @@ it("plays a film's theme by its TMDB ID, and closes", async () => {
   const frame = await screen.findByTitle("Inception theme");
   expect(frame.getAttribute("src")).toContain(`${YOUTUBE_PLAYER_ORIGIN}/embed/${VIDEO}?`);
   expect(lookup.mock.calls[0]![0]).toMatch(/\/movies\/themoviedb\/27205\.json$/);
-  fireEvent.click(screen.getByRole("button", { name: "Stop theme music" }));
+  fireEvent.click(screen.getByRole("button", { name: "Stop theme" }));
   expect(screen.queryByTitle("Inception theme")).not.toBeInTheDocument();
 });
 
@@ -131,5 +137,7 @@ it("skips videos YouTube would refuse and links that are not YouTube's", () => {
     themeVideoId({ youtube_theme_url, youtube_theme_availability: { status: "unavailable" } }),
   ).toBeNull();
   expect(themeVideoId({ youtube_theme_url: "https://example.com/theme.mp3" })).toBeNull();
-  expect(themePlayerUrl(VIDEO, true, "https://tv.example")).toContain(`loop=1&playlist=${VIDEO}`);
+  const url = themePlayerUrl(VIDEO, true, "https://tv.example", 12.7);
+  expect(url).toContain(`start=12&loop=1&playlist=${VIDEO}`);
+  expect(url).toContain("controls=0");
 });

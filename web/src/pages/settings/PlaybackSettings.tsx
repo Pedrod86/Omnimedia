@@ -540,7 +540,7 @@ export default function PlaybackSettings() {
         {supportsThemeMusic ? (
           <SettingRow
             label={SETTING_DEFINITIONS[SETTING_KEYS.UI_THEME_MUSIC_ENABLED].label}
-            description="Play a film's or show's theme while its page is open. If it has no theme of its own, a small YouTube player plays one when there is one online."
+            description="Play a film's or show's theme while its page is open. If it has no theme of its own, its banner plays the one on YouTube, when there is one."
             control={(id) => (
               <Switch
                 id={id}
